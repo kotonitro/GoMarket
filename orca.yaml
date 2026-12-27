@@ -1,0 +1,19 @@
+# Orca: configuracion de worktrees (compartida por todo el equipo).
+# Docs: https://orca.dev/docs/model/orca-yaml
+#
+# Cuando Orca crea un worktree nuevo:
+#   1. Copia el .env del checkout principal (queda ignorado por git).
+#   2. Comparte frontend/node_modules del checkout principal (sin reinstalar).
+#
+# Nota: en Windows el setup se ejecuta en sintaxis .cmd, por eso los
+# porcentajes en las variables (%ORCA_ROOT_PATH%) y `call` en npm.
+
+scripts:
+  setup: |
+    if not exist .env copy "%ORCA_ROOT_PATH%\.env" .env
+  archive: |
+    echo Limpiando workspace %ORCA_WORKSPACE_NAME%
+
+worktree:
+  sharedDirectories:
+    - frontend/node_modules
