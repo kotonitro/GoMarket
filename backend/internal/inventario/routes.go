@@ -37,6 +37,12 @@ func RoutesConfig(api *gin.RouterGroup, db *gorm.DB, authMiddleware gin.HandlerF
 			adminGroup.POST("/productos", ctrl.CrearProducto)
 			adminGroup.PUT("/productos/:id", ctrl.UpdateProducto)
 			adminGroup.DELETE("/productos/:id", ctrl.DeleteProducto)
+
+			// Importación y exportación de inventario (CSV)
+			adminGroup.GET("/exportar", ctrl.ExportarInventario)
+			adminGroup.GET("/importar/plantilla", ctrl.DescargarPlantillaImportacion)
+			adminGroup.POST("/importar/previsualizar", ctrl.PrevisualizarImportacion)
+			adminGroup.POST("/importar", ctrl.ImportarInventario)
 		}
 	}
 }

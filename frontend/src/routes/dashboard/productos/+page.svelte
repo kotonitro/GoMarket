@@ -13,11 +13,13 @@
 		ArrowUpDown,
 		ArrowUp,
 		ArrowDown,
+		ArrowDownUp,
 		Settings,
 		Camera
 	} from '@lucide/svelte';
 	import Scanner from '$lib/components/Scanner.svelte';
 	import MoneyInput from '$lib/components/MoneyInput.svelte';
+	import ImportarExportarInventarioModal from '$lib/components/ImportarExportarInventarioModal.svelte';
 	import { formatCLP } from '$lib/money';
 
 	let productos = $state<Producto[]>([]);
@@ -93,6 +95,7 @@
 	// Modales
 	let showModal = $state(false);
 	let showDeleteModal = $state(false);
+	let showIntercambioModal = $state(false);
 	let editingProducto = $state<Producto | null>(null);
 	let productoToDelete = $state<Producto | null>(null);
 
@@ -248,6 +251,18 @@
 	function closeDeleteModal() {
 		showDeleteModal = false;
 		productoToDelete = null;
+	}
+
+	function openIntercambioModal() {
+		if (auth.user?.rol?.toLowerCase() !== 'admin') {
+			toast.show('Acción denegada, requiere rol Administrador.', 'error');
+			return;
+		}
+		showIntercambioModal = true;
+	}
+
+	function closeIntercambioModal() {
+		showIntercambioModal = false;
 	}
 
 	function openCategoriesModal() {
@@ -516,8 +531,25 @@
 			</button>
 		</div>
 
-		<!-- boton  -->
+		<!-- botones de administración -->
 		{#if auth.user?.rol?.toLowerCase() === 'admin'}
+			<div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+				<button
+					type="button"
+					onclick={openIntercambioModal}
+					class="flex w-full items-center justify-center gap-2 rounded-xl border border-border-color bg-bg-card px-5 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:border-primario hover:text-primario sm:w-auto"
+				>
+					<ArrowDownUp size={18} />
+					Importar / Exportar
+				</button>
+				<button
+					onclick={openCreateModal}
+					class="flex w-full items-center justify-center gap-2 rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 sm:w-auto"
+				>
+					<Plus size={18} />
+					Nuevo Producto
+				</button>
+			</div>
 			<button
 				onclick={openCreateModal}
 				class="flex w-full items-center justify-center gap-2 rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-on-primario transition-transform hover:scale-[1.02] active:scale-95 sm:w-auto"
@@ -997,6 +1029,11 @@
 			</div>
 		</div>
 	</div>
+{/if}
+
+<!-- Importar / Exportar inventario -->
+{#if showIntercambioModal}
+	<ImportarExportarInventarioModal onClose={closeIntercambioModal} onImported={loadData} />
 {/if}
 
 <!-- Scanner Modal para la cam -->
