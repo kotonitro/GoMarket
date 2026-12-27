@@ -96,6 +96,7 @@
 	let showModal = $state(false);
 	let showDeleteModal = $state(false);
 	let showIntercambioModal = $state(false);
+	let botonIntercambio: HTMLButtonElement | undefined = $state();
 	let editingProducto = $state<Producto | null>(null);
 	let productoToDelete = $state<Producto | null>(null);
 
@@ -535,6 +536,7 @@
 		{#if auth.user?.rol?.toLowerCase() === 'admin'}
 			<div class="flex flex-col gap-2 sm:flex-row sm:items-center">
 				<button
+					bind:this={botonIntercambio}
 					type="button"
 					onclick={openIntercambioModal}
 					class="flex w-full items-center justify-center gap-2 rounded-xl border border-border-color bg-bg-card px-5 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:border-primario hover:text-primario sm:w-auto"
@@ -1033,7 +1035,11 @@
 
 <!-- Importar / Exportar inventario -->
 {#if showIntercambioModal}
-	<ImportarExportarInventarioModal onClose={closeIntercambioModal} onImported={loadData} />
+	<ImportarExportarInventarioModal
+		onClose={closeIntercambioModal}
+		onImported={loadData}
+		origenFoco={botonIntercambio}
+	/>
 {/if}
 
 <!-- Scanner Modal para la cam -->

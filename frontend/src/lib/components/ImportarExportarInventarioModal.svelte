@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import {
 		apiInventario,
 		type AccionImportacion,
@@ -24,10 +24,12 @@
 
 	let {
 		onClose,
-		onImported
+		onImported,
+		origenFoco = null
 	}: {
 		onClose: () => void;
 		onImported: () => void | Promise<void>;
+		origenFoco?: HTMLElement | null;
 	} = $props();
 
 	const MAX_BYTES = 5 * 1024 * 1024;
@@ -93,8 +95,18 @@
 	let pestana = $state<'importar' | 'exportar'>('importar');
 	let archivo = $state<File | null>(null);
 	let arrastrando = $state(false);
+	let modalRaiz: HTMLDivElement | undefined = $state();
+	let dialogo: HTMLDivElement | undefined = $state();
 	let inputArchivo: HTMLInputElement | undefined = $state();
 	let botonCerrar: HTMLButtonElement | undefined = $state();
+	let botonDropzone: HTMLButtonElement | undefined = $state();
+	let botonAccion: HTMLButtonElement | undefined = $state();
+	let botonPlantilla: HTMLButtonElement | undefined = $state();
+	let botonExportarExcel: HTMLButtonElement | undefined = $state();
+	let botonExportarEstandar: HTMLButtonElement | undefined = $state();
+	let tabImportar: HTMLButtonElement | undefined = $state();
+	let tabExportar: HTMLButtonElement | undefined = $state();
+	let zonaResultado: HTMLDivElement | undefined = $state();
 	let actualizarExistentes = $state(true);
 	let sumarStock = $state(false);
 	let analizando = $state(false);
@@ -104,6 +116,8 @@
 	let errorGeneral = $state('');
 	let resultado = $state<ResultadoImportacion | null>(null);
 	let mostrarTodas = $state(false);
+	let anuncio = $state('');
+	let anuncioId = 0;
 
 	const ocupado = $derived(analizando || importando);
 	const totalACambiar = $derived(
@@ -133,14 +147,101 @@
 		return `Importar ${crear + actualizar} cambios`;
 	});
 
+	const SELECTOR_ENFOCABLES = [
+		'a[href]',
+		'button:not([disabled])',
+		'input:not([disabled]):not([type="hidden"])',
+		'select:not([disabled])',
+		'textarea:not([disabled])',
+		'summary',
+		'[tabindex]:not([tabindex="-1"])'
+	].join(',');
+
+	type CambioFondo = {
+		elemento: HTMLElement;
+		teniaInert: boolean;
+		ariaHiddenPrevio: string | null;
+	};
+
 	onMount(() => {
-		botonCerrar?.focus();
+		const activoPrevio =
+			origenFoco ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
 		const overflowPrevio = document.body.style.overflow;
 		document.body.style.overflow = 'hidden';
+		const restaurarFondo = modalRaiz ? aislarFondo(modalRaiz) : () => {};
+		botonCerrar?.focus();
 		return () => {
+			restaurarFondo();
 			document.body.style.overflow = overflowPrevio;
+			if (activoPrevio && document.contains(activoPrevio)) activoPrevio.focus();
 		};
 	});
+
+	function aislarFondo(raiz: HTMLElement): () => void {
+		const cambios: CambioFondo[] = [];
+		let actual: HTMLElement | null = raiz;
+		while (actual && actual !== document.body && actual.parentElement) {
+			const padre: HTMLElement = actual.parentElement;
+			for (const hermano of Array.from(padre.children)) {
+				if (hermano === actual || !(hermano instanceof HTMLElement)) continue;
+				const teniaInert = hermano.hasAttribute('inert');
+				const ariaHiddenPrevio = hermano.getAttribute('aria-hidden');
+				hermano.setAttribute('inert', '');
+				hermano.setAttribute('aria-hidden', 'true');
+				cambios.push({ elemento: hermano, teniaInert, ariaHiddenPrevio });
+			}
+			actual = padre;
+		}
+		return () => {
+			for (const cambio of cambios.reverse()) {
+				if (!cambio.teniaInert) cambio.elemento.removeAttribute('inert');
+				if (cambio.ariaHiddenPrevio === null) {
+					cambio.elemento.removeAttribute('aria-hidden');
+				} else {
+					cambio.elemento.setAttribute('aria-hidden', cambio.ariaHiddenPrevio);
+				}
+			}
+		};
+	}
+
+	function esVisible(elemento: HTMLElement): boolean {
+		if (elemento.hidden || elemento.closest('[hidden], [inert]')) return false;
+		const estilo = window.getComputedStyle(elemento);
+		if (estilo.display === 'none' || estilo.visibility === 'hidden') return false;
+		return elemento.getClientRects().length > 0;
+	}
+
+	function enfocablesDelDialogo(): HTMLElement[] {
+		if (!dialogo) return [];
+		return Array.from(dialogo.querySelectorAll<HTMLElement>(SELECTOR_ENFOCABLES)).filter(
+			(elemento) => elemento.tabIndex >= 0 && esVisible(elemento)
+		);
+	}
+
+	function atraparTabulacion(e: KeyboardEvent) {
+		if (!dialogo) return;
+		const enfocables = enfocablesDelDialogo();
+		if (enfocables.length === 0) {
+			e.preventDefault();
+			dialogo.focus();
+			return;
+		}
+		const primero = enfocables[0];
+		const ultimo = enfocables[enfocables.length - 1];
+		const activo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+		if (!activo || !dialogo.contains(activo) || !enfocables.includes(activo)) {
+			e.preventDefault();
+			(e.shiftKey ? ultimo : primero).focus();
+			return;
+		}
+		if (e.shiftKey && activo === primero) {
+			e.preventDefault();
+			ultimo.focus();
+		} else if (!e.shiftKey && activo === ultimo) {
+			e.preventDefault();
+			primero.focus();
+		}
+	}
 
 	function opcionesActuales(): OpcionesImportacion {
 		return {
@@ -155,10 +256,69 @@
 	}
 
 	function manejarTecla(e: KeyboardEvent) {
-		if (e.key === 'Escape' && !ocupado && descargando === null) {
-			e.preventDefault();
-			onClose();
+		if (e.key === 'Escape') {
+			if (!ocupado && descargando === null) {
+				e.preventDefault();
+				onClose();
+			}
+			return;
 		}
+		if (e.key === 'Tab') {
+			atraparTabulacion(e);
+		}
+	}
+
+	function manejarTeclaPestanas(e: KeyboardEvent) {
+		if (ocupado || descargando !== null) return;
+		let destino: 'importar' | 'exportar' | null = null;
+		if (e.key === 'ArrowRight') {
+			destino = pestana === 'importar' ? 'exportar' : 'importar';
+		} else if (e.key === 'ArrowLeft') {
+			destino = pestana === 'exportar' ? 'importar' : 'exportar';
+		} else if (e.key === 'Home') {
+			destino = 'importar';
+		} else if (e.key === 'End') {
+			destino = 'exportar';
+		}
+		if (!destino) return;
+		e.preventDefault();
+		if (destino !== pestana) cambiarPestana(destino);
+		(destino === 'importar' ? tabImportar : tabExportar)?.focus();
+	}
+
+	async function anunciar(mensaje: string) {
+		const id = ++anuncioId;
+		anuncio = '';
+		await tick();
+		if (id !== anuncioId) return;
+		anuncio = mensaje;
+	}
+
+	function textoResumen(resultadoActual: ResultadoImportacion): string {
+		const resumen = resultadoActual.resumen;
+		const partes = [
+			`${resumen.total} ${resumen.total === 1 ? 'fila' : 'filas'}`,
+			`${resumen.crear} por crear`,
+			`${resumen.actualizar} por actualizar`,
+			`${resumen.omitir} ${resumen.omitir === 1 ? 'omitida' : 'omitidas'}`,
+			`${resumen.errores} ${resumen.errores === 1 ? 'con error' : 'con errores'}`
+		];
+		if (resultadoActual.categorias_nuevas.length > 0) {
+			const total = resultadoActual.categorias_nuevas.length;
+			partes.push(`${total} ${total === 1 ? 'categoría nueva' : 'categorías nuevas'}`);
+		}
+		return `Vista previa lista: ${partes.join(', ')}.`;
+	}
+
+	async function enfocarAccionPrincipal() {
+		await tick();
+		if (botonAccion && !botonAccion.disabled) botonAccion.focus();
+		else if (zonaResultado) zonaResultado.focus();
+	}
+
+	async function enfocarDropzone() {
+		await tick();
+		if (botonDropzone && !botonDropzone.disabled) botonDropzone.focus();
 	}
 
 	function cambiarPestana(nueva: 'importar' | 'exportar') {
@@ -166,12 +326,14 @@
 		pestana = nueva;
 		errorGeneral = '';
 		errorArchivo = '';
+		anuncio = '';
 	}
 
 	function invalidarAnalisis() {
 		resultado = null;
 		mostrarTodas = false;
 		errorGeneral = '';
+		anuncio = '';
 	}
 
 	function formatearTamano(bytes: number): string {
@@ -251,6 +413,7 @@
 		resultado = null;
 		mostrarTodas = false;
 		archivo = file;
+		void enfocarAccionPrincipal();
 	}
 
 	function manejarSeleccionArchivo(e: Event) {
@@ -266,6 +429,7 @@
 		errorArchivo = '';
 		errorGeneral = '';
 		if (inputArchivo) inputArchivo.value = '';
+		void enfocarDropzone();
 	}
 
 	function manejarDragOver(e: DragEvent) {
@@ -306,12 +470,25 @@
 		errorGeneral = '';
 		resultado = null;
 		mostrarTodas = false;
+		void anunciar('Analizando archivo…');
+		let enfocarResumen = false;
 		try {
 			resultado = await apiInventario.previsualizar(archivo, opcionesActuales());
+			const resumen = resultado.resumen;
+			enfocarResumen = resumen.errores > 0 || resumen.crear + resumen.actualizar === 0;
+			void anunciar(textoResumen(resultado));
 		} catch (err: any) {
 			errorGeneral = err?.message || 'No se pudo analizar el archivo.';
+			anuncio = '';
 		} finally {
 			analizando = false;
+			await tick();
+			if (resultado) {
+				if (enfocarResumen || !botonAccion || botonAccion.disabled) zonaResultado?.focus();
+				else botonAccion.focus();
+			} else if (botonAccion && !botonAccion.disabled) {
+				botonAccion.focus();
+			}
 		}
 	}
 
@@ -319,18 +496,10 @@
 		if (!archivo || !puedeImportar) return;
 		importando = true;
 		errorGeneral = '';
+		void anunciar('Importando inventario…');
+		let respuesta: ResultadoImportacion;
 		try {
-			const respuesta = await apiInventario.importar(archivo, opcionesActuales());
-			const { crear, actualizar, omitir } = respuesta.resumen;
-			const partes: string[] = [];
-			if (crear > 0) partes.push(`${crear} ${crear === 1 ? 'creado' : 'creados'}`);
-			if (actualizar > 0) {
-				partes.push(`${actualizar} ${actualizar === 1 ? 'actualizado' : 'actualizados'}`);
-			}
-			if (omitir > 0) partes.push(`${omitir} ${omitir === 1 ? 'omitido' : 'omitidos'}`);
-			toast.show(`Inventario importado: ${partes.join(', ') || 'sin cambios'}.`, 'success');
-			await onImported();
-			onClose();
+			respuesta = await apiInventario.importar(archivo, opcionesActuales());
 		} catch (err: any) {
 			if (Array.isArray(err?.filas) && err?.resumen) {
 				resultado = {
@@ -339,10 +508,29 @@
 					categorias_nuevas: err.categorias_nuevas ?? [],
 					filas: err.filas
 				};
+				void anunciar(textoResumen(resultado));
+			} else {
+				anuncio = '';
 			}
 			errorGeneral = err?.message || 'No se pudo completar la importación.';
-		} finally {
 			importando = false;
+			await tick();
+			if (botonAccion && !botonAccion.disabled) botonAccion.focus();
+			else zonaResultado?.focus();
+			return;
+		}
+		const { crear, actualizar, omitir } = respuesta.resumen;
+		const partes: string[] = [];
+		if (crear > 0) partes.push(`${crear} ${crear === 1 ? 'creado' : 'creados'}`);
+		if (actualizar > 0) {
+			partes.push(`${actualizar} ${actualizar === 1 ? 'actualizado' : 'actualizados'}`);
+		}
+		if (omitir > 0) partes.push(`${omitir} ${omitir === 1 ? 'omitido' : 'omitidos'}`);
+		toast.show(`Inventario importado: ${partes.join(', ') || 'sin cambios'}.`, 'success');
+		try {
+			await onImported();
+		} finally {
+			onClose();
 		}
 	}
 
@@ -361,14 +549,20 @@
 		if (descargando !== null || ocupado) return;
 		descargando = formato;
 		errorGeneral = '';
+		void anunciar(formato === 'excel' ? 'Generando CSV para Excel…' : 'Generando CSV estándar…');
 		try {
 			const { blob, nombreArchivo } = await apiInventario.exportar(formato);
 			descargarBlob(blob, nombreArchivo);
 			toast.show('Inventario exportado correctamente.', 'success');
+			void anunciar('Inventario exportado correctamente.');
 		} catch (err: any) {
 			errorGeneral = err?.message || 'No se pudo exportar el inventario.';
+			anuncio = '';
 		} finally {
 			descargando = null;
+			await tick();
+			const boton = formato === 'excel' ? botonExportarExcel : botonExportarEstandar;
+			if (boton && !boton.disabled) boton.focus();
 		}
 	}
 
@@ -376,21 +570,29 @@
 		if (descargando !== null || ocupado) return;
 		descargando = 'plantilla';
 		errorGeneral = '';
+		void anunciar('Generando plantilla…');
 		try {
 			const { blob, nombreArchivo } = await apiInventario.plantilla();
 			descargarBlob(blob, nombreArchivo);
 			toast.show('Plantilla descargada.', 'success');
+			void anunciar('Plantilla descargada.');
 		} catch (err: any) {
 			errorGeneral = err?.message || 'No se pudo descargar la plantilla.';
+			anuncio = '';
 		} finally {
 			descargando = null;
+			await tick();
+			if (botonPlantilla && !botonPlantilla.disabled) botonPlantilla.focus();
 		}
 	}
 </script>
 
 <svelte:window onkeydown={manejarTecla} />
 
-<div class="fixed inset-0 z-50 flex items-center justify-center p-4 animate-modal-enter">
+<div
+	bind:this={modalRaiz}
+	class="fixed inset-0 z-50 flex items-center justify-center p-4 animate-modal-enter"
+>
 	<button
 		type="button"
 		class="absolute inset-0 h-full w-full cursor-default bg-text-primary/40 backdrop-blur-[4px]"
@@ -399,12 +601,16 @@
 		aria-label="Cerrar ventana"
 	></button>
 	<div
+		bind:this={dialogo}
 		class="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border-color bg-bg-card shadow-2xl"
 		role="dialog"
 		aria-modal="true"
 		aria-labelledby="intercambio-inventario-titulo"
+		aria-describedby="intercambio-inventario-descripcion"
+		aria-busy={ocupado || descargando !== null}
 		tabindex="-1"
 	>
+		<div class="sr-only" role="status" aria-live="polite" aria-atomic="true">{anuncio}</div>
 		<header class="flex items-start justify-between gap-4 border-b border-border-color px-6 py-4">
 			<div class="flex items-center gap-3">
 				<div
@@ -416,7 +622,7 @@
 					<h3 id="intercambio-inventario-titulo" class="text-lg font-bold text-text-primary">
 						Importar y exportar inventario
 					</h3>
-					<p class="text-xs text-text-muted">
+					<p id="intercambio-inventario-descripcion" class="text-xs text-text-muted">
 						Compatible con archivos CSV de Excel y de otros sistemas POS
 					</p>
 				</div>
@@ -435,33 +641,39 @@
 
 		<div class="flex border-b border-border-color px-6" role="tablist" aria-label="Secciones">
 			<button
+				bind:this={tabImportar}
 				type="button"
 				role="tab"
 				id="tab-importar"
 				aria-selected={pestana === 'importar'}
 				aria-controls="panel-importar"
+				tabindex={pestana === 'importar' ? 0 : -1}
 				class="flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 {pestana ===
 				'importar'
 					? 'border-primario text-primario'
 					: 'border-transparent text-text-muted hover:text-text-primary'}"
 				onclick={() => cambiarPestana('importar')}
-				disabled={ocupado}
+				onkeydown={manejarTeclaPestanas}
+				disabled={ocupado || descargando !== null}
 			>
 				<Upload size={16} />
 				Importar
 			</button>
 			<button
+				bind:this={tabExportar}
 				type="button"
 				role="tab"
 				id="tab-exportar"
 				aria-selected={pestana === 'exportar'}
 				aria-controls="panel-exportar"
+				tabindex={pestana === 'exportar' ? 0 : -1}
 				class="flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 {pestana ===
 				'exportar'
 					? 'border-primario text-primario'
 					: 'border-transparent text-text-muted hover:text-text-primary'}"
 				onclick={() => cambiarPestana('exportar')}
-				disabled={ocupado}
+				onkeydown={manejarTeclaPestanas}
+				disabled={ocupado || descargando !== null}
 			>
 				<Download size={16} />
 				Exportar
@@ -517,6 +729,7 @@
 
 					{#if !archivo}
 						<button
+							bind:this={botonDropzone}
 							type="button"
 							class="flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors disabled:cursor-not-allowed disabled:opacity-60 {arrastrando
 								? 'border-primario bg-primario/5'
@@ -594,6 +807,7 @@
 							¿Aún no tienes archivo? Descarga la plantilla con las columnas esperadas.
 						</p>
 						<button
+							bind:this={botonPlantilla}
 							type="button"
 							class="inline-flex items-center gap-1.5 text-xs font-semibold text-primario hover:text-primario-hover disabled:cursor-not-allowed disabled:opacity-50"
 							onclick={descargarPlantilla}
@@ -661,7 +875,13 @@
 
 					{#if resultado}
 						{@const resumen = resultado.resumen}
-						<div class="flex flex-col gap-4">
+						<div
+							bind:this={zonaResultado}
+							class="flex flex-col gap-4 rounded-xl"
+							role="region"
+							aria-label="Vista previa de la importación"
+							tabindex="-1"
+						>
 							<div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
 								<div class="rounded-xl border border-border-color bg-bg-primary px-3 py-2.5">
 									<p class="text-[0.68rem] font-semibold uppercase tracking-wide text-text-muted">
@@ -937,6 +1157,7 @@
 								</p>
 							</div>
 							<button
+								bind:this={botonExportarExcel}
 								type="button"
 								class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primario px-4 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
 								onclick={() => exportar('excel')}
@@ -970,6 +1191,7 @@
 								</p>
 							</div>
 							<button
+								bind:this={botonExportarEstandar}
 								type="button"
 								class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border-color bg-bg-card px-4 py-2.5 text-sm font-semibold text-text-primary hover:bg-bg-secondary disabled:cursor-not-allowed disabled:opacity-60"
 								onclick={() => exportar('estandar')}
@@ -1003,6 +1225,7 @@
 							</div>
 						</div>
 						<button
+							bind:this={botonPlantilla}
 							type="button"
 							class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-border-color bg-bg-card px-4 py-2.5 text-sm font-semibold text-text-primary hover:bg-bg-secondary disabled:cursor-not-allowed disabled:opacity-60"
 							onclick={descargarPlantilla}
@@ -1079,12 +1302,13 @@
 						type="button"
 						class="font-semibold text-text-muted hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
 						onclick={solicitarCierre}
-						disabled={ocupado}
+						disabled={ocupado || descargando !== null}
 					>
 						Cancelar
 					</button>
 					{#if !resultado}
 						<button
+							bind:this={botonAccion}
 							type="button"
 							class="inline-flex items-center justify-center gap-2 rounded-xl bg-primario px-6 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
 							onclick={analizarArchivo}
@@ -1099,6 +1323,7 @@
 						</button>
 					{:else}
 						<button
+							bind:this={botonAccion}
 							type="button"
 							class="inline-flex items-center justify-center gap-2 rounded-xl bg-primario px-6 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
 							onclick={confirmarImportacion}
@@ -1120,7 +1345,7 @@
 					type="button"
 					class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-border-color bg-bg-secondary px-5 py-2.5 text-sm font-semibold text-text-primary hover:bg-text-primary/5 disabled:cursor-not-allowed disabled:opacity-50"
 					onclick={solicitarCierre}
-					disabled={descargando !== null}
+					disabled={ocupado || descargando !== null}
 				>
 					Cerrar
 				</button>
