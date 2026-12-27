@@ -88,7 +88,7 @@
 		<button
 			type="button"
 			onclick={onClose}
-			class="mt-4 w-full cursor-pointer bg-danger-color hover:bg-danger-color/90 text-white font-bold py-2 px-4 rounded-lg text-xs transition-colors"
+			class="mt-4 w-full cursor-pointer bg-danger-solid hover:bg-danger-solid/90 text-white font-bold py-2 px-4 rounded-lg text-xs transition-colors"
 		>
 			Cancelar Escaneo
 		</button>
