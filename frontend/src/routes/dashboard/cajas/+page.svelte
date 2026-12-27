@@ -232,7 +232,7 @@
 
 		<button
 			onclick={abrirModalNuevo}
-			class="flex w-full items-center justify-center gap-2 rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 sm:w-auto"
+			class="flex w-full items-center justify-center gap-2 rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-on-primario transition-transform hover:scale-[1.02] active:scale-95 sm:w-auto"
 		>
 			<Plus size={18} />
 			Nueva Caja
@@ -290,7 +290,7 @@
 							<td class="px-6 py-4">
 								{#if turno}
 									<span
-										class="inline-flex items-center gap-1.5 rounded-full bg-green-500/10 px-2.5 py-1 text-xs font-medium text-green-500"
+										class="inline-flex items-center gap-1.5 rounded-full bg-exito/10 px-2.5 py-1 text-xs font-medium text-exito"
 									>
 										<Unlock size={14} /> Abierto
 									</span>
@@ -329,13 +329,13 @@
 							<td class="px-6 py-4">
 								{#if esActiva}
 									<span
-										class="inline-flex items-center gap-1.5 rounded-full bg-green-500/10 px-2.5 py-1 text-xs font-medium text-green-500"
+										class="inline-flex items-center gap-1.5 rounded-full bg-exito/10 px-2.5 py-1 text-xs font-medium text-exito"
 									>
 										<CheckCircle2 size={14} /> Activa
 									</span>
 								{:else}
 									<span
-										class="inline-flex items-center gap-1.5 rounded-full bg-red-500/10 px-2.5 py-1 text-xs font-medium text-red-500"
+										class="inline-flex items-center gap-1.5 rounded-full bg-danger-color/10 px-2.5 py-1 text-xs font-medium text-danger-color"
 									>
 										<XCircle size={14} /> Inactiva
 									</span>
@@ -370,7 +370,7 @@
 
 {#if showModal}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/40 p-4 backdrop-blur-sm animate-modal-enter"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-modal-enter"
 	>
 		<div class="w-full max-w-lg rounded-2xl border border-border-color bg-bg-card shadow-2xl">
 			<div class="flex items-center justify-between border-b border-border-color px-6 py-4">
@@ -469,7 +469,7 @@
 					<button
 						type="submit"
 						disabled={submitLoading}
-						class="rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+						class="rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-on-primario transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
 					>
 						{#if submitLoading}
 							Procesando...
@@ -527,7 +527,7 @@
 				</button>
 				<button
 					type="button"
-					class="rounded-xl bg-danger-color px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95"
+					class="rounded-xl bg-danger-solid px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95"
 					onclick={confirmarEliminacion}
 				>
 					Eliminar Caja

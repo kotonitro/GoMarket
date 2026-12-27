@@ -3,48 +3,77 @@
 @plugin '@tailwindcss/typography';
 
 :root {
-	--bg-primary: #fcfaf2;
-	--bg-secondary: #f3efe0;
-	--bg-card: #ffffff;
-	--text-primary: #1e1e24;
-	--text-secondary: #5c554e;
-	--text-muted: #8c8276;
-	--border-color: rgba(42, 36, 31, 0.08);
-	--border-color-hover: rgba(42, 36, 31, 0.15);
+	color-scheme: light;
 
-	--primario: #b45309;
-	--primario-hover: #92400e;
+	--bg-primary: #faf7f1;
+	--bg-secondary: #f2ede3;
+	--bg-card: #ffffff;
+	--text-primary: #1c1917;
+	--text-secondary: #4b4540;
+	--text-muted: #6b6259;
+	--border-color: rgba(28, 25, 23, 0.1);
+	--border-color-hover: rgba(28, 25, 23, 0.2);
+	--border-control: #8f867d;
+
+	--primario: #a04607;
+	--primario-hover: #8a3c06;
+	--on-primario: #ffffff;
 	--secundario: #fef08a;
-	--exito: #16a34a;
-	--error: #dc2626;
-	--danger-bg: rgba(220, 38, 38, 0.05);
-	--danger-color: #dc2626;
-	--accent: #d97706;
+	--exito: #166534;
+	--error: #b91c1c;
+	--danger-bg: rgba(185, 28, 28, 0.06);
+	--danger-color: #b91c1c;
+	--danger-solid: #b91c1c;
+	--info: #1d4ed8;
+	--advertencia: #92400e;
+	--accent: #b93c0b;
 	--accent-light: #f59e0b;
+	--focus: #1d4ed8;
+
+	--sidebar-bg: #1a1512;
+	--sidebar-border: #2a241f;
+	--sidebar-hover: #241e1a;
+	--sidebar-active: #33261a;
+	--sidebar-active-border: #4a3a28;
+	--sidebar-text: #c9c0b7;
+	--sidebar-heading: #a39b93;
+	--sidebar-active-text: #fde68a;
+	--sidebar-icon: #f59e0b;
+	--sidebar-strong: #ffffff;
 }
 
 :root.dark {
-	--bg-primary: #0f0d0c;
-	--bg-secondary: #1a1614;
-	--bg-card: #211c19;
-	--text-primary: #f5ece3;
-	--text-secondary: #c5b8ad;
-	--text-muted: #95877c;
-	--border-color: rgba(245, 236, 227, 0.08);
-	--border-color-hover: rgba(245, 236, 227, 0.15);
+	color-scheme: dark;
+
+	--bg-primary: #12100e;
+	--bg-secondary: #1b1714;
+	--bg-card: #231e1a;
+	--text-primary: #f5f1eb;
+	--text-secondary: #c9c0b6;
+	--text-muted: #a89e94;
+	--border-color: rgba(245, 241, 235, 0.1);
+	--border-color-hover: rgba(245, 241, 235, 0.2);
+	--border-control: #7d746b;
 
 	--primario: #f59e0b;
-	--primario-hover: #d97706;
+	--primario-hover: #fbbf24;
+	--on-primario: #1a1512;
 	--secundario: #fef08a;
-	--exito: #22c55e;
-	--error: #ef4444;
-	--danger-bg: rgba(239, 68, 68, 0.1);
-	--danger-color: #ef4444;
-	--accent: #f59e0b;
-	--accent-light: #fbbf24;
+	--exito: #4ade80;
+	--error: #f87171;
+	--danger-bg: rgba(248, 113, 113, 0.1);
+	--danger-color: #f87171;
+	--danger-solid: #b91c1c;
+	--info: #93c5fd;
+	--advertencia: #fbbf24;
+	--accent: #fbbf24;
+	--accent-light: #fcd34d;
+	--focus: #93c5fd;
 }
 
 @theme {
+	--font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
 	--color-bg-primary: var(--bg-primary);
 	--color-bg-secondary: var(--bg-secondary);
 	--color-bg-card: var(--bg-card);
@@ -53,16 +82,33 @@
 	--color-text-muted: var(--text-muted);
 	--color-border-color: var(--border-color);
 	--color-border-color-hover: var(--border-color-hover);
+	--color-border-control: var(--border-control);
 
 	--color-primario: var(--primario);
 	--color-primario-hover: var(--primario-hover);
+	--color-on-primario: var(--on-primario);
 	--color-secundario: var(--secundario);
 	--color-exito: var(--exito);
 	--color-error: var(--error);
 	--color-danger-bg: var(--danger-bg);
 	--color-danger-color: var(--danger-color);
+	--color-danger-solid: var(--danger-solid);
+	--color-info: var(--info);
+	--color-advertencia: var(--advertencia);
 	--color-accent: var(--accent);
 	--color-accent-light: var(--accent-light);
+	--color-focus: var(--focus);
+
+	--color-sidebar-bg: var(--sidebar-bg);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-hover: var(--sidebar-hover);
+	--color-sidebar-active: var(--sidebar-active);
+	--color-sidebar-active-border: var(--sidebar-active-border);
+	--color-sidebar-text: var(--sidebar-text);
+	--color-sidebar-heading: var(--sidebar-heading);
+	--color-sidebar-active-text: var(--sidebar-active-text);
+	--color-sidebar-icon: var(--sidebar-icon);
+	--color-sidebar-strong: var(--sidebar-strong);
 }
 
 @layer base {
@@ -70,6 +116,9 @@
 		background-color: var(--bg-primary);
 		color: var(--text-primary);
 		font-family: var(--font-sans);
+		font-variant-numeric: tabular-nums;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
 		margin: 0;
 		padding: 0;
 		transition:
@@ -92,6 +141,62 @@
 	::-webkit-scrollbar-thumb:hover {
 		background: var(--text-muted);
 	}
+}
+
+/* Placeholders legibles en ambos temas */
+input::placeholder,
+textarea::placeholder {
+	color: var(--text-muted);
+	opacity: 1;
+}
+
+/* Bordes de controles con contraste no textual >= 3:1 (WCAG 1.4.11) */
+input:where(
+	:not(
+		[type='checkbox'],
+		[type='radio'],
+		[type='range'],
+		[type='file'],
+		[type='hidden'],
+		.border-none,
+		.border-transparent
+	)
+),
+select,
+textarea {
+	border-color: var(--border-control);
+}
+
+/* Foco visible uniforme (WCAG 2.4.7 / 2.4.11) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+}
+
+input:where(
+		:not(
+			[type='checkbox'],
+			[type='radio'],
+			[type='range'],
+			[type='file'],
+			[type='hidden'],
+			.border-none,
+			.border-transparent
+		)
+	):focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+	border-color: var(--focus);
+	box-shadow: none;
+}
+
+/* Controles nativos con subcampos (fecha/hora): mantienen el foco al tabular por sus partes */
+input[type='date']:focus-within,
+input[type='time']:focus-within,
+input[type='datetime-local']:focus-within {
+	border-color: var(--focus);
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
 }
 
 /* Sidebar */

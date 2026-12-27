@@ -94,7 +94,7 @@
 			<form onsubmit={handleLogin} class="flex flex-col gap-5">
 				<div>
 					<label
-						class="mb-2 block text-[0.65rem] font-bold uppercase tracking-wider text-text-secondary"
+						class="mb-2 block text-xs font-bold uppercase tracking-wider text-text-secondary"
 						for="usuario"
 					>
 						USUARIO
@@ -109,13 +109,13 @@
 						}}
 						placeholder="Ej: admin"
 						required
-						class="w-full rounded-lg border border-border-color bg-bg-card px-4 py-3 text-text-primary placeholder:text-text-muted/50 transition-all focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+						class="w-full rounded-lg border border-border-color bg-bg-card px-4 py-3 text-text-primary placeholder:text-text-muted transition-all focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
 					/>
 				</div>
 
 				<div>
 					<label
-						class="mb-2 block text-[0.65rem] font-bold uppercase tracking-wider text-text-secondary"
+						class="mb-2 block text-xs font-bold uppercase tracking-wider text-text-secondary"
 						for="contrasena"
 					>
 						CONTRASEÑA
@@ -133,7 +133,7 @@
 								}}
 								placeholder="Ej: Admin123."
 								required
-								class="w-full rounded-lg border border-border-color bg-bg-card px-4 py-3 pr-12 text-text-primary placeholder:text-text-muted/50 transition-all focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+								class="w-full rounded-lg border border-border-color bg-bg-card px-4 py-3 pr-12 text-text-primary placeholder:text-text-muted transition-all focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
 							/>
 						{:else}
 							<input
@@ -146,7 +146,7 @@
 								}}
 								placeholder="••••••••"
 								required
-								class="w-full rounded-lg border border-border-color bg-bg-card px-4 py-3 pr-12 text-text-primary placeholder:text-text-muted/50 transition-all focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+								class="w-full rounded-lg border border-border-color bg-bg-card px-4 py-3 pr-12 text-text-primary placeholder:text-text-muted transition-all focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
 							/>
 						{/if}
 						<button
@@ -167,7 +167,7 @@
 				<button
 					type="submit"
 					disabled={loading}
-					class="mt-4 w-full rounded-lg bg-primario px-4 py-3.5 font-bold text-white shadow-sm transition-all hover:bg-primario-hover disabled:cursor-not-allowed disabled:opacity-70"
+					class="mt-4 w-full rounded-lg bg-primario px-4 py-3.5 font-bold text-on-primario shadow-sm transition-all hover:bg-primario-hover disabled:cursor-not-allowed disabled:opacity-70"
 				>
 					{#if loading}
 						Cargando...

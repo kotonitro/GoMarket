@@ -1144,7 +1144,7 @@
 	<div class="flex items-center gap-3 pr-4">
 		{#if pendingSales.length > 0}
 			<div
-				class="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-700 dark:text-amber-400"
+				class="flex items-center gap-2 rounded-lg border border-advertencia/30 bg-advertencia/10 px-3 py-1.5 text-xs text-advertencia"
 			>
 				<span class="font-bold">{pendingSales.length}</span>
 				<span>venta(s) pendiente(s)</span>
@@ -1512,7 +1512,7 @@
 											clearClienteErrors();
 											showCreateClienteModal = true;
 										}}
-										class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primario bg-primario/10 text-primario hover:bg-primario hover:text-white transition-colors"
+										class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primario bg-primario/10 text-primario hover:bg-primario hover:text-on-primario transition-colors"
 										title="Añadir Nuevo Cliente"
 									>
 										<Plus size={20} />
@@ -1584,7 +1584,7 @@
 								isFiadoLimitExceeded ||
 								!selectedCajaId ||
 								hasExpiredFiados}
-							class="w-full inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-accent-light to-accent py-3 font-bold text-white shadow-md transition-all hover:bg-primario-hover hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-50"
+							class="w-full inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-primario py-3 font-bold text-on-primario shadow-md transition-all hover:bg-primario-hover disabled:cursor-not-allowed disabled:opacity-50"
 						>
 							{#if submitting}
 								Procesando Venta...
@@ -1721,8 +1721,8 @@
 									<span
 										class="text-xs font-semibold px-2 py-0.5 rounded-full {sale.metodo_pago
 											?.nombre_metodo === 'Tarjeta'
-											? 'bg-blue-100 text-blue-800'
-											: 'bg-green-100 text-green-800'}"
+											? 'bg-info/10 text-info'
+											: 'bg-exito/10 text-exito'}"
 									>
 										{sale.metodo_pago?.nombre_metodo || 'Efectivo'}
 									</span>
@@ -1782,7 +1782,7 @@
 <!-- Modal de detalle-->
 {#if showDetailModal && selectedSale}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/40 p-5 backdrop-blur-[4px]"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-5 backdrop-blur-[4px]"
 		onclick={() => (showDetailModal = false)}
 		role="presentation"
 	>
@@ -1909,7 +1909,7 @@
 			>
 				<button
 					type="button"
-					class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-accent-light to-accent px-5 py-2.5 text-sm font-bold text-white shadow-md hover:bg-primario-hover"
+					class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-primario px-5 py-2.5 text-sm font-bold text-on-primario shadow-md hover:bg-primario-hover"
 					onclick={() => {
 						recentlyCompletedSale = selectedSale;
 						showDetailModal = false;
@@ -2015,7 +2015,7 @@
 				<button
 					type="submit"
 					disabled={submitting || !aperturaCajaId || aperturaSaldoInicial === ''}
-					class="w-full rounded-lg bg-primario py-2.5 text-sm font-bold text-white shadow-md transition-all hover:bg-primario-hover disabled:cursor-not-allowed disabled:opacity-50"
+					class="w-full rounded-lg bg-primario py-2.5 text-sm font-bold text-on-primario shadow-md transition-all hover:bg-primario-hover disabled:cursor-not-allowed disabled:opacity-50"
 				>
 					{#if submitting}Abriendo turno...{:else}Abrir Turno de Caja{/if}
 				</button>
@@ -2112,7 +2112,7 @@
 					class="mb-6 rounded-lg border p-4 {cierreDiferencia === 0
 						? 'border-exito/20 bg-exito/5 text-exito'
 						: cierreDiferencia > 0
-							? 'border-amber-500/20 bg-amber-500/5 text-amber-700 dark:text-amber-400'
+							? 'border-advertencia/20 bg-advertencia/5 text-advertencia'
 							: 'border-danger-color/20 bg-danger-bg text-danger-color'}"
 				>
 					<p class="text-[10px] font-bold uppercase tracking-wider">Diferencia</p>
@@ -2128,7 +2128,7 @@
 					<button
 						type="submit"
 						disabled={submitting || cierreSaldoReal === ''}
-						class="px-4 py-2 rounded-lg bg-primario text-white text-xs font-bold hover:bg-primario-hover shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+						class="px-4 py-2 rounded-lg bg-primario text-on-primario text-xs font-bold hover:bg-primario-hover shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
 					>
 						{#if submitting}Cerrando...{:else}Cerrar Turno{/if}
 					</button>
@@ -2184,7 +2184,7 @@
 					>
 					<button
 						type="submit"
-						class="px-4 py-2 rounded-lg bg-primario text-white text-xs font-bold hover:bg-primario-hover shadow-sm"
+						class="px-4 py-2 rounded-lg bg-primario text-on-primario text-xs font-bold hover:bg-primario-hover shadow-sm"
 						>Agregar Producto</button
 					>
 				</footer>
@@ -2504,7 +2504,7 @@
 				<button
 					type="button"
 					onclick={printReceipt}
-					class="flex-1 inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-accent-light to-accent py-2.5 font-bold text-white shadow-md hover:bg-primario-hover hover:shadow-glow"
+					class="flex-1 inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-primario py-2.5 font-bold text-on-primario shadow-md hover:bg-primario-hover"
 				>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
@@ -2622,7 +2622,7 @@
 					>
 					<button
 						type="submit"
-						class="rounded-lg bg-primario px-5 py-2 text-sm font-semibold text-white hover:bg-primario-hover shadow-md disabled:cursor-not-allowed disabled:opacity-70"
+						class="rounded-lg bg-primario px-5 py-2 text-sm font-semibold text-on-primario hover:bg-primario-hover shadow-md disabled:cursor-not-allowed disabled:opacity-70"
 						disabled={submitClienteLoading}
 					>
 						{#if submitClienteLoading}

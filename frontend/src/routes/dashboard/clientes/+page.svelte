@@ -456,7 +456,7 @@
 	{#if auth.user?.rol?.toLowerCase() === 'admin'}
 		<button
 			onclick={openCreateModal}
-			class="flex w-full items-center justify-center gap-2 rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 sm:w-auto"
+			class="flex w-full items-center justify-center gap-2 rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-on-primario transition-transform hover:scale-[1.02] active:scale-95 sm:w-auto"
 		>
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
@@ -530,7 +530,7 @@
 						100
 					)}
 					{@const colorClase =
-						porcentaje >= 100 ? 'bg-danger-color' : porcentaje > 80 ? 'bg-orange-500' : 'bg-exito'}
+						porcentaje >= 100 ? 'bg-danger-color' : porcentaje > 80 ? 'bg-advertencia' : 'bg-exito'}
 					<tr class="group hover:bg-bg-primary/30">
 						<td class="px-6 py-4">
 							<div class="flex items-center gap-3">
@@ -602,7 +602,7 @@
 <!-- Crear editar -->
 {#if showModal}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/40 p-4 backdrop-blur-[4px] animate-modal-enter"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[4px] animate-modal-enter"
 		onclick={() => (showModal = false)}
 		role="presentation"
 	>
@@ -712,7 +712,7 @@
 					>
 					<button
 						type="submit"
-						class="rounded-xl bg-primario px-6 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
+						class="rounded-xl bg-primario px-6 py-2.5 text-sm font-semibold text-on-primario transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
 						disabled={submitLoading}
 					>
 						{#if submitLoading}
@@ -730,7 +730,7 @@
 <!-- borrar confirmacion del modal -->
 {#if showDeleteModal && clienteToDelete}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/40 p-5 backdrop-blur-[4px]"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-5 backdrop-blur-[4px]"
 		onclick={() => (showDeleteModal = false)}
 		role="presentation"
 	>
@@ -763,7 +763,7 @@
 				>
 				<button
 					type="button"
-					class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-500/15 bg-danger-bg px-5 py-2.5 text-sm font-semibold text-danger-color hover:bg-danger-color hover:text-white"
+					class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-500/15 bg-danger-bg px-5 py-2.5 text-sm font-semibold text-danger-color hover:bg-danger-solid hover:text-white"
 					onclick={confirmDelete}>Eliminar Permanentemente</button
 				>
 			</footer>
@@ -774,7 +774,7 @@
 <!-- Abono Modal -->
 {#if showAbonoModal && selectedAbonoCliente}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/40 p-5 backdrop-blur-[4px]"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-5 backdrop-blur-[4px]"
 		onclick={() => (showAbonoModal = false)}
 		role="presentation"
 	>
@@ -849,7 +849,7 @@
 					>
 					<button
 						type="submit"
-						class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-primario px-5 py-2.5 text-sm font-semibold text-white hover:bg-primario-hover shadow-md disabled:cursor-not-allowed disabled:opacity-70"
+						class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-primario px-5 py-2.5 text-sm font-semibold text-on-primario hover:bg-primario-hover shadow-md disabled:cursor-not-allowed disabled:opacity-70"
 						disabled={abonoLoading}
 					>
 						{#if abonoLoading}

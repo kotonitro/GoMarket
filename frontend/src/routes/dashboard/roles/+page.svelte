@@ -232,7 +232,7 @@
 
 		<button
 			onclick={abrirModalNuevo}
-			class="flex w-full items-center justify-center gap-2 rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 sm:w-auto"
+			class="flex w-full items-center justify-center gap-2 rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-on-primario transition-transform hover:scale-[1.02] active:scale-95 sm:w-auto"
 		>
 			<Plus size={18} />
 			Nuevo Rol
@@ -279,7 +279,7 @@
 
 									{#if nombre === ultimoModificadoNombre && nombre !== 'Admin'}
 										<span
-											class="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-600"
+											class="rounded-md bg-advertencia/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-advertencia"
 										>
 											Reciente
 										</span>
@@ -335,7 +335,7 @@
 
 {#if showModal}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/40 p-4 backdrop-blur-sm animate-modal-enter"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-modal-enter"
 	>
 		<div class="w-full max-w-lg rounded-2xl border border-border-color bg-bg-card shadow-2xl">
 			<div class="flex items-center justify-between border-b border-border-color px-6 py-4">
@@ -435,7 +435,7 @@
 					<button
 						type="submit"
 						disabled={submitLoading}
-						class="rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+						class="rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-on-primario transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
 					>
 						{#if submitLoading}
 							Procesando...
@@ -492,7 +492,7 @@
 				</button>
 				<button
 					type="button"
-					class="rounded-xl bg-danger-color px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95"
+					class="rounded-xl bg-danger-solid px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95"
 					onclick={confirmarEliminacion}
 				>
 					Eliminar Rol
