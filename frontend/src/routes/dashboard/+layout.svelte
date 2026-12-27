@@ -189,7 +189,7 @@
 	<div class="flex h-screen w-screen overflow-hidden {isOnline ? '' : 'pt-10'}">
 		{#if !isOnline}
 			<div
-				class="fixed left-0 right-0 top-0 z-[60] bg-danger-color px-4 py-2 text-center text-sm font-semibold text-white shadow-md"
+				class="fixed left-0 right-0 top-0 z-[60] bg-danger-solid px-4 py-2 text-center text-sm font-semibold text-white shadow-md"
 			>
 				Modo Offline Activo: Las funciones de administración están deshabilitadas temporalmente
 				hasta recuperar la conexión. Solo se permiten ventas
@@ -205,7 +205,7 @@
 		{/if}
 
 		<aside
-			class="sidebar-scroll fixed md:static left-0 top-0 z-50 flex h-full w-[240px] shrink-0 -translate-x-full transform flex-col justify-between overflow-y-auto border-r border-[#2a241f] bg-[#1a1512] px-5 py-6 text-[#a39b93] transition-transform duration-300 ease-in-out {isSidebarOpen
+			class="sidebar-scroll fixed md:static left-0 top-0 z-50 flex h-full w-[240px] shrink-0 -translate-x-full transform flex-col justify-between overflow-y-auto border-r border-sidebar-border bg-sidebar-bg px-5 py-6 text-sidebar-text transition-transform duration-300 ease-in-out {isSidebarOpen
 				? 'translate-x-0'
 				: '-translate-x-full'} md:translate-x-0"
 		>
@@ -213,7 +213,7 @@
 				<div class="mb-[-1rem] flex justify-end md:hidden">
 					<button
 						onclick={closeSidebar}
-						class="rounded-lg p-2 text-[#a39b93] hover:bg-[#241e1a] hover:text-white"
+						class="rounded-lg p-2 text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-strong"
 						aria-label="Cerrar menú"
 					>
 						<X size={24} />
@@ -230,20 +230,22 @@
 					<img src={logo} alt="GoMarket" class="h-11 w-11 rounded-lg object-cover" />
 					<div class="flex flex-col">
 						<h2 class="text-lg font-semibold leading-tight text-white">GoMarket</h2>
-						<p class="text-xs font-medium text-primario">Gestión comercial</p>
+						<p class="text-xs font-medium text-sidebar-icon">Gestión comercial</p>
 					</div>
 				</a>
 
 				<nav class="flex flex-col gap-1">
-					<span class="mb-1 mt-2 px-3 text-xs font-bold uppercase tracking-wider text-[#7a7268]">
+					<span
+						class="mb-1 mt-2 px-3 text-xs font-bold uppercase tracking-wider text-sidebar-heading"
+					>
 						Principal
 					</span>
 
 					<a
 						href="/dashboard"
 						class="relative flex items-center gap-3 rounded-xl border p-3 {isActive('/dashboard')
-							? 'border-[#4a3a28] bg-[#382a1b] text-primario'
-							: 'border-transparent hover:bg-[#241e1a] hover:text-white'} {isModuleEnabled(
+							? 'border-sidebar-active-border bg-sidebar-active text-sidebar-active-text'
+							: 'border-transparent hover:bg-sidebar-hover hover:text-sidebar-strong'} {isModuleEnabled(
 							'/dashboard'
 						)
 							? ''
@@ -253,7 +255,7 @@
 						<LayoutDashboard size={20} />
 						<span class="font-medium">Dashboard</span>
 						{#if isActive('/dashboard')}
-							<span class="absolute right-4 h-1.5 w-1.5 rounded-full bg-primario"></span>
+							<span class="absolute right-4 h-1.5 w-1.5 rounded-full bg-sidebar-icon"></span>
 						{/if}
 					</a>
 
@@ -262,8 +264,8 @@
 						class="relative flex items-center gap-3 rounded-xl border p-3 {isActive(
 							'/dashboard/ventas'
 						)
-							? 'border-[#4a3a28] bg-[#382a1b] text-primario'
-							: 'border-transparent hover:bg-[#241e1a] hover:text-white'} {isModuleEnabled(
+							? 'border-sidebar-active-border bg-sidebar-active text-sidebar-active-text'
+							: 'border-transparent hover:bg-sidebar-hover hover:text-sidebar-strong'} {isModuleEnabled(
 							'/dashboard/ventas'
 						)
 							? ''
@@ -273,7 +275,7 @@
 						<ShoppingCart size={20} />
 						<span class="font-medium">Ventas</span>
 						{#if isActive('/dashboard/ventas')}
-							<span class="absolute right-4 h-1.5 w-1.5 rounded-full bg-primario"></span>
+							<span class="absolute right-4 h-1.5 w-1.5 rounded-full bg-sidebar-icon"></span>
 						{/if}
 					</a>
 
@@ -282,8 +284,8 @@
 						class="relative flex items-center gap-3 rounded-xl border p-3 {isActive(
 							'/dashboard/productos'
 						)
-							? 'border-[#4a3a28] bg-[#382a1b] text-primario'
-							: 'border-transparent hover:bg-[#241e1a] hover:text-white'} {isModuleEnabled(
+							? 'border-sidebar-active-border bg-sidebar-active text-sidebar-active-text'
+							: 'border-transparent hover:bg-sidebar-hover hover:text-sidebar-strong'} {isModuleEnabled(
 							'/dashboard/productos'
 						)
 							? ''
@@ -293,7 +295,7 @@
 						<Package size={20} />
 						<span class="font-medium">Productos</span>
 						{#if isActive('/dashboard/productos')}
-							<span class="absolute right-4 h-1.5 w-1.5 rounded-full bg-primario"></span>
+							<span class="absolute right-4 h-1.5 w-1.5 rounded-full bg-sidebar-icon"></span>
 						{/if}
 					</a>
 
@@ -302,8 +304,8 @@
 						class="relative flex items-center gap-3 rounded-xl border p-3 {isActive(
 							'/dashboard/clientes'
 						)
-							? 'border-[#4a3a28] bg-[#382a1b] text-primario'
-							: 'border-transparent hover:bg-[#241e1a] hover:text-white'} {isModuleEnabled(
+							? 'border-sidebar-active-border bg-sidebar-active text-sidebar-active-text'
+							: 'border-transparent hover:bg-sidebar-hover hover:text-sidebar-strong'} {isModuleEnabled(
 							'/dashboard/clientes'
 						)
 							? ''
@@ -313,7 +315,7 @@
 						<Users size={20} />
 						<span class="font-medium">Clientes</span>
 						{#if isActive('/dashboard/clientes')}
-							<span class="absolute right-4 h-1.5 w-1.5 rounded-full bg-primario"></span>
+							<span class="absolute right-4 h-1.5 w-1.5 rounded-full bg-sidebar-icon"></span>
 						{/if}
 					</a>
 
@@ -322,8 +324,8 @@
 						class="relative flex items-center gap-3 rounded-xl border p-3 {isActive(
 							'/dashboard/promociones'
 						)
-							? 'border-[#4a3a28] bg-[#382a1b] text-primario'
-							: 'border-transparent hover:bg-[#241e1a] hover:text-white'} {isModuleEnabled(
+							? 'border-sidebar-active-border bg-sidebar-active text-sidebar-active-text'
+							: 'border-transparent hover:bg-sidebar-hover hover:text-sidebar-strong'} {isModuleEnabled(
 							'/dashboard/promociones'
 						)
 							? ''
@@ -333,14 +335,14 @@
 						<Tag size={20} />
 						<span class="font-medium">Promociones</span>
 						{#if isActive('/dashboard/promociones')}
-							<span class="absolute right-4 h-1.5 w-1.5 rounded-full bg-primario"></span>
+							<span class="absolute right-4 h-1.5 w-1.5 rounded-full bg-sidebar-icon"></span>
 						{/if}
 					</a>
 
 					{#if empleadoActual?.es_admin}
-						<div class="mt-4 border-t border-[#2a241f] pt-4">
+						<div class="mt-4 border-t border-sidebar-border pt-4">
 							<span
-								class="mb-2 block px-3 text-xs font-bold uppercase tracking-wider text-[#7a7268]"
+								class="mb-2 block px-3 text-xs font-bold uppercase tracking-wider text-sidebar-heading"
 							>
 								Administración
 							</span>
@@ -351,8 +353,8 @@
 							class="relative flex items-center gap-3 rounded-xl border p-3 {isActive(
 								'/dashboard/empleados'
 							)
-								? 'border-[#4a3a28] bg-[#382a1b] text-primario'
-								: 'border-transparent hover:bg-[#241e1a] hover:text-white'} {isModuleEnabled(
+								? 'border-sidebar-active-border bg-sidebar-active text-sidebar-active-text'
+								: 'border-transparent hover:bg-sidebar-hover hover:text-sidebar-strong'} {isModuleEnabled(
 								'/dashboard/empleados'
 							)
 								? ''
@@ -362,7 +364,7 @@
 							<UserCog size={20} />
 							<span class="font-medium">Empleados</span>
 							{#if isActive('/dashboard/empleados')}
-								<span class="absolute right-4 h-1.5 w-1.5 rounded-full bg-primario"></span>
+								<span class="absolute right-4 h-1.5 w-1.5 rounded-full bg-sidebar-icon"></span>
 							{/if}
 						</a>
 
@@ -371,8 +373,8 @@
 							class="relative flex items-center gap-3 rounded-xl border p-3 {isActive(
 								'/dashboard/roles'
 							)
-								? 'border-[#4a3a28] bg-[#382a1b] text-primario'
-								: 'border-transparent hover:bg-[#241e1a] hover:text-white'} {isModuleEnabled(
+								? 'border-sidebar-active-border bg-sidebar-active text-sidebar-active-text'
+								: 'border-transparent hover:bg-sidebar-hover hover:text-sidebar-strong'} {isModuleEnabled(
 								'/dashboard/roles'
 							)
 								? ''
@@ -382,7 +384,7 @@
 							<Shield size={20} />
 							<span class="font-medium">Roles</span>
 							{#if isActive('/dashboard/roles')}
-								<span class="absolute right-4 h-1.5 w-1.5 rounded-full bg-primario"></span>
+								<span class="absolute right-4 h-1.5 w-1.5 rounded-full bg-sidebar-icon"></span>
 							{/if}
 						</a>
 
@@ -391,8 +393,8 @@
 							class="relative flex items-center gap-3 rounded-xl border p-3 {isActive(
 								'/dashboard/cajas'
 							)
-								? 'border-[#4a3a28] bg-[#382a1b] text-primario'
-								: 'border-transparent hover:bg-[#241e1a] hover:text-white'} {isModuleEnabled(
+								? 'border-sidebar-active-border bg-sidebar-active text-sidebar-active-text'
+								: 'border-transparent hover:bg-sidebar-hover hover:text-sidebar-strong'} {isModuleEnabled(
 								'/dashboard/cajas'
 							)
 								? ''
@@ -402,18 +404,18 @@
 							<MonitorSmartphone size={20} />
 							<span class="font-medium">Cajas</span>
 							{#if isActive('/dashboard/cajas')}
-								<span class="absolute right-4 h-1.5 w-1.5 rounded-full bg-primario"></span>
+								<span class="absolute right-4 h-1.5 w-1.5 rounded-full bg-sidebar-icon"></span>
 							{/if}
 						</a>
 					{/if}
 				</nav>
 			</div>
 
-			<div class="flex flex-col gap-6 border-t border-[#2a241f] pt-6">
+			<div class="flex flex-col gap-6 border-t border-sidebar-border pt-6">
 				<div class="flex items-center justify-between px-2">
 					<div class="flex items-center gap-3">
 						<div
-							class="flex h-10 w-10 items-center justify-center rounded-full bg-primario text-sm font-bold text-white"
+							class="flex h-10 w-10 items-center justify-center rounded-full bg-primario text-sm font-bold text-on-primario"
 						>
 							{empleadoActual?.usuario?.substring(0, 2).toUpperCase() || 'EM'}
 						</div>
@@ -421,12 +423,12 @@
 							<span class="text-sm font-semibold text-white"
 								>{empleadoActual?.nombre || 'Nombre'}</span
 							>
-							<span class="text-xs text-[#a39b93]">{empleadoActual?.rol || 'Rol'}</span>
+							<span class="text-xs text-sidebar-heading">{empleadoActual?.rol || 'Rol'}</span>
 						</div>
 					</div>
 					<button
 						onclick={toggleTheme}
-						class="rounded-lg p-2 text-[#a39b93] hover:bg-[#241e1a] hover:text-white"
+						class="rounded-lg p-2 text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-strong"
 						title="Cambiar de modo (Oscuro/Claro)"
 						aria-label="Cambiar tema"
 					>
@@ -440,7 +442,7 @@
 
 				<button
 					onclick={handleLogout}
-					class="flex items-center gap-3 px-2 text-left text-sm font-medium hover:text-white"
+					class="flex items-center gap-3 px-2 text-left text-sm font-medium hover:text-sidebar-strong"
 				>
 					<LogOut size={20} /> Cerrar sesión
 				</button>
@@ -500,7 +502,7 @@
 										<p class="font-semibold text-danger-color">
 											{notificaciones.length} persona{notificaciones.length === 1 ? '' : 's'}
 										</p>
-										<p class="text-xs text-danger-color/80 mt-0.5">
+										<p class="text-xs text-danger-color mt-0.5">
 											han llegado al límite de fiado, dar aviso.
 										</p>
 									</div>

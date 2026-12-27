@@ -321,7 +321,7 @@
 	</div>
 	<div class="flex items-start">
 		<button
-			class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-accent-light to-accent px-5 py-2.5 text-sm font-semibold text-white hover:-translate-y-[1px] hover:shadow-glow"
+			class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-primario px-5 py-2.5 text-sm font-semibold text-on-primario hover:-translate-y-[1px]"
 			onclick={abrirModalNuevo}
 		>
 			<svg
@@ -387,7 +387,7 @@
 					class="w-8 h-8 rounded {promo.tipo === 'NXM'
 						? 'bg-text-primary/10 text-accent'
 						: promo.tipo === 'COMBO'
-							? 'bg-purple-500/15 text-purple-500'
+							? 'bg-info/10 text-info'
 							: 'bg-text-primary/10 text-accent'} flex items-center justify-center font-bold text-sm"
 				>
 					{#if promo.tipo === 'NXM'}
@@ -432,12 +432,12 @@
 
 				{#if estado === 'activa'}
 					<span
-						class="px-3 py-1 bg-green-500/15 text-green-600 dark:text-green-400 border border-green-500/20 text-xs rounded-full font-bold"
+						class="px-3 py-1 bg-exito/10 text-exito border border-exito/20 text-xs rounded-full font-bold"
 						>Activa</span
 					>
 				{:else if estado === 'proxima'}
 					<span
-						class="px-3 py-1 bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-xs rounded-full font-bold"
+						class="px-3 py-1 bg-info/10 text-info border border-info/20 text-xs rounded-full font-bold"
 						>Próxima</span
 					>
 				{:else}
@@ -505,7 +505,7 @@
 				</button>
 				<button
 					onclick={() => pedirConfirmacionEliminar(promo.id_promocion!)}
-					class="inline-flex cursor-pointer items-center justify-center rounded-lg border border-red-500/15 bg-danger-bg p-2 text-xs font-semibold text-danger-color hover:bg-danger-color hover:text-white"
+					class="inline-flex cursor-pointer items-center justify-center rounded-lg border border-red-500/15 bg-danger-bg p-2 text-xs font-semibold text-danger-color hover:bg-danger-solid hover:text-white"
 				>
 					Cancelar
 				</button>
@@ -515,9 +515,7 @@
 {/snippet}
 
 <div class="mb-10">
-	<div
-		class="flex items-center gap-2 text-green-600 dark:text-green-500 mb-4 text-xs font-bold uppercase tracking-wider"
-	>
+	<div class="flex items-center gap-2 text-exito mb-4 text-xs font-bold uppercase tracking-wider">
 		<svg
 			xmlns="http://www.w3.org/2000/svg"
 			width="16"
@@ -540,7 +538,7 @@
 		<div class="relative group">
 			<button
 				onclick={() => moverCarrusel(carruselActivas, 'izq')}
-				class="absolute -left-5 top-1/2 -translate-y-1/2 z-10 bg-bg-card border border-border-color shadow-md rounded-full p-2 text-text-secondary opacity-0 group-hover:opacity-100 hidden sm:block hover:bg-text-primary/5 focus:outline-none"
+				class="absolute -left-5 top-1/2 -translate-y-1/2 z-10 bg-bg-card border border-border-color shadow-md rounded-full p-2 text-text-secondary opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hidden sm:block hover:bg-text-primary/5 focus:outline-none"
 			>
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
@@ -566,7 +564,7 @@
 
 			<button
 				onclick={() => moverCarrusel(carruselActivas, 'der')}
-				class="absolute -right-5 top-1/2 -translate-y-1/2 z-10 bg-bg-card border border-border-color shadow-md rounded-full p-2 text-text-secondary opacity-0 group-hover:opacity-100 hidden sm:block hover:bg-text-primary/5 focus:outline-none"
+				class="absolute -right-5 top-1/2 -translate-y-1/2 z-10 bg-bg-card border border-border-color shadow-md rounded-full p-2 text-text-secondary opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hidden sm:block hover:bg-text-primary/5 focus:outline-none"
 			>
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
@@ -586,9 +584,7 @@
 
 {#if proximas.length > 0}
 	<div class="mb-10">
-		<div
-			class="flex items-center gap-2 text-blue-600 dark:text-blue-500 mb-4 text-xs font-bold uppercase tracking-wider"
-		>
+		<div class="flex items-center gap-2 text-info mb-4 text-xs font-bold uppercase tracking-wider">
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
 				width="16"
@@ -608,7 +604,7 @@
 		<div class="relative group">
 			<button
 				onclick={() => moverCarrusel(carruselProximas, 'izq')}
-				class="absolute -left-5 top-1/2 -translate-y-1/2 z-10 bg-bg-card border border-border-color shadow-md rounded-full p-2 text-text-secondary opacity-0 group-hover:opacity-100 hidden sm:block hover:bg-text-primary/5 focus:outline-none"
+				class="absolute -left-5 top-1/2 -translate-y-1/2 z-10 bg-bg-card border border-border-color shadow-md rounded-full p-2 text-text-secondary opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hidden sm:block hover:bg-text-primary/5 focus:outline-none"
 			>
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
@@ -634,7 +630,7 @@
 
 			<button
 				onclick={() => moverCarrusel(carruselProximas, 'der')}
-				class="absolute -right-5 top-1/2 -translate-y-1/2 z-10 bg-bg-card border border-border-color shadow-md rounded-full p-2 text-text-secondary opacity-0 group-hover:opacity-100 hidden sm:block hover:bg-text-primary/5 focus:outline-none"
+				class="absolute -right-5 top-1/2 -translate-y-1/2 z-10 bg-bg-card border border-border-color shadow-md rounded-full p-2 text-text-secondary opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hidden sm:block hover:bg-text-primary/5 focus:outline-none"
 			>
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
@@ -680,7 +676,7 @@
 		<div class="relative group">
 			<button
 				onclick={() => moverCarrusel(carruselExpiradas, 'izq')}
-				class="absolute -left-5 top-1/2 -translate-y-1/2 z-10 bg-bg-card border border-border-color shadow-md rounded-full p-2 text-text-secondary opacity-0 group-hover:opacity-100 hidden sm:block hover:bg-text-primary/5 focus:outline-none"
+				class="absolute -left-5 top-1/2 -translate-y-1/2 z-10 bg-bg-card border border-border-color shadow-md rounded-full p-2 text-text-secondary opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hidden sm:block hover:bg-text-primary/5 focus:outline-none"
 			>
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
@@ -706,7 +702,7 @@
 
 			<button
 				onclick={() => moverCarrusel(carruselExpiradas, 'der')}
-				class="absolute -right-5 top-1/2 -translate-y-1/2 z-10 bg-bg-card border border-border-color shadow-md rounded-full p-2 text-text-secondary opacity-0 group-hover:opacity-100 hidden sm:block hover:bg-text-primary/5 focus:outline-none"
+				class="absolute -right-5 top-1/2 -translate-y-1/2 z-10 bg-bg-card border border-border-color shadow-md rounded-full p-2 text-text-secondary opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hidden sm:block hover:bg-text-primary/5 focus:outline-none"
 			>
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
@@ -726,7 +722,7 @@
 
 {#if mostrarFormulario}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/40 p-5 backdrop-blur-[4px]"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-5 backdrop-blur-[4px]"
 		onclick={() => (mostrarFormulario = false)}
 		role="presentation"
 	>
@@ -755,7 +751,7 @@
 							id="tipoPromo"
 							value={tipoPromocion}
 							onchange={handleTipoChange}
-							class="rounded-lg border border-[rgba(15,30,54,0.15)] bg-white px-4 py-3 text-sm text-text-primary outline-none focus:border-primario focus:ring-1 focus:ring-primario dark:bg-bg-primary"
+							class="rounded-lg border border-border-control bg-bg-card px-4 py-3 text-sm text-text-primary outline-none focus:border-primario focus:ring-1 focus:ring-primario"
 						>
 							<option value="NXM">Lleva X, Paga Y (Ej. 3x2)</option>
 							<option value="precio_fijo">Descuento Directo ($)</option>
@@ -774,7 +770,7 @@
 						{#if tipoPromocion !== 'COMBO'}
 							<select
 								bind:value={categoriaSeleccionada}
-								class="w-full mb-3 rounded-lg border border-[rgba(15,30,54,0.15)] bg-white px-4 py-2 text-sm text-text-primary outline-none focus:border-primario focus:ring-1 focus:ring-primario dark:bg-bg-primary"
+								class="w-full mb-3 rounded-lg border border-border-control bg-bg-card px-4 py-2 text-sm text-text-primary outline-none focus:border-primario focus:ring-1 focus:ring-primario"
 							>
 								<option value="">Todas las categorías</option>
 								{#each categoriasUnicas.filter(Boolean) as cat}
@@ -784,7 +780,7 @@
 						{/if}
 
 						<div
-							class="flex w-full overflow-hidden rounded-lg border border-[rgba(15,30,54,0.15)] bg-white focus-within:border-primario focus-within:ring-1 focus-within:ring-primario dark:bg-bg-primary mb-3"
+							class="flex w-full overflow-hidden rounded-lg border border-border-control bg-bg-card focus-within:border-focus focus-within:ring-2 focus-within:ring-focus mb-3"
 						>
 							<div class="flex items-center justify-center pl-3 pr-2 text-text-muted">
 								<svg
@@ -880,8 +876,7 @@
 								bind:value={fechaInicio}
 								min={hoyStr}
 								required
-								class="rounded-lg border border-[rgba(15,30,54,0.15)] bg-white px-4 py-3 text-sm text-text-primary outline-none focus:border-primario focus:ring-1 focus:ring-primario dark:bg-bg-primary"
-								style="color-scheme: dark;"
+								class="rounded-lg border border-border-control bg-bg-card px-4 py-3 text-sm text-text-primary outline-none focus:border-primario focus:ring-1 focus:ring-primario"
 							/>
 						</div>
 						<div class="flex flex-col gap-1.5">
@@ -894,8 +889,7 @@
 								bind:value={fechaFin}
 								min={fechaInicio || hoyStr}
 								required
-								class="rounded-lg border border-[rgba(15,30,54,0.15)] bg-white px-4 py-3 text-sm text-text-primary outline-none focus:border-primario focus:ring-1 focus:ring-primario dark:bg-bg-primary"
-								style="color-scheme: dark;"
+								class="rounded-lg border border-border-control bg-bg-card px-4 py-3 text-sm text-text-primary outline-none focus:border-primario focus:ring-1 focus:ring-primario"
 							/>
 						</div>
 					</div>
@@ -913,8 +907,7 @@
 										min="2"
 										bind:value={lleva}
 										required
-										class="rounded-lg border border-[rgba(15,30,54,0.15)] bg-white px-4 py-3 text-sm text-text-primary outline-none focus:border-primario focus:ring-1 focus:ring-primario dark:bg-bg-primary"
-										style="color-scheme: dark;"
+										class="rounded-lg border border-border-control bg-bg-card px-4 py-3 text-sm text-text-primary outline-none focus:border-primario focus:ring-1 focus:ring-primario"
 									/>
 								</div>
 								<div class="flex-1 flex flex-col gap-1.5">
@@ -927,8 +920,7 @@
 										min="1"
 										bind:value={paga}
 										required
-										class="rounded-lg border border-[rgba(15,30,54,0.15)] bg-white px-4 py-3 text-sm text-text-primary outline-none focus:border-primario focus:ring-1 focus:ring-primario dark:bg-bg-primary"
-										style="color-scheme: dark;"
+										class="rounded-lg border border-border-control bg-bg-card px-4 py-3 text-sm text-text-primary outline-none focus:border-primario focus:ring-1 focus:ring-primario"
 									/>
 								</div>
 							</div>
@@ -943,7 +935,7 @@
 									id="inputDesc"
 									bind:value={descuento}
 									required
-									class="rounded-lg border border-[rgba(15,30,54,0.15)] bg-white px-4 py-3 text-sm text-text-primary outline-none focus:border-primario focus:ring-1 focus:ring-primario dark:bg-bg-primary"
+									class="rounded-lg border border-border-control bg-bg-card px-4 py-3 text-sm text-text-primary outline-none focus:border-primario focus:ring-1 focus:ring-primario"
 								/>
 							</div>
 						{:else if tipoPromocion === 'porcentaje'}
@@ -958,8 +950,7 @@
 									max="100"
 									bind:value={descuento}
 									required
-									class="rounded-lg border border-[rgba(15,30,54,0.15)] bg-white px-4 py-3 text-sm text-text-primary outline-none focus:border-primario focus:ring-1 focus:ring-primario dark:bg-bg-primary"
-									style="color-scheme: dark;"
+									class="rounded-lg border border-border-control bg-bg-card px-4 py-3 text-sm text-text-primary outline-none focus:border-primario focus:ring-1 focus:ring-primario"
 								/>
 							</div>
 						{/if}
@@ -977,7 +968,7 @@
 					>
 					<button
 						type="submit"
-						class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-accent-light to-accent px-5 py-2.5 text-sm font-semibold text-white hover:-translate-y-[1px] hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-50"
+						class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-primario px-5 py-2.5 text-sm font-semibold text-on-primario hover:-translate-y-[1px] disabled:cursor-not-allowed disabled:opacity-50"
 						disabled={submitLoading}
 					>
 						{#if submitLoading}
@@ -994,7 +985,7 @@
 
 {#if mostrarModalEliminar}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/40 p-5 backdrop-blur-[4px]"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-5 backdrop-blur-[4px]"
 		onclick={() => (mostrarModalEliminar = false)}
 		role="presentation"
 	>
@@ -1026,7 +1017,7 @@
 				>
 				<button
 					type="button"
-					class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-500/15 bg-danger-bg px-5 py-2.5 text-sm font-semibold text-danger-color hover:bg-danger-color hover:text-white"
+					class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-500/15 bg-danger-bg px-5 py-2.5 text-sm font-semibold text-danger-color hover:bg-danger-solid hover:text-white"
 					onclick={confirmarEliminacion}>Sí, cancelar ahora</button
 				>
 			</footer>
@@ -1041,26 +1032,15 @@
 		height: 10px;
 	}
 	::-webkit-scrollbar-track {
-		background: #f3f4f6;
+		background: var(--bg-secondary);
 	}
 	::-webkit-scrollbar-thumb {
-		background: #d1d5db;
+		background: var(--border-control);
 		border-radius: 5px;
-		border: 2px solid #f3f4f6;
+		border: 2px solid var(--bg-secondary);
 	}
 	::-webkit-scrollbar-thumb:hover {
-		background: #9ca3af;
-	}
-
-	:global(.dark) ::-webkit-scrollbar-track {
-		background: #18181b;
-	}
-	:global(.dark) ::-webkit-scrollbar-thumb {
-		background: #3f3f46;
-		border: 2px solid #18181b;
-	}
-	:global(.dark) ::-webkit-scrollbar-thumb:hover {
-		background: #52525b;
+		background: var(--text-muted);
 	}
 
 	.hide-scrollbar::-webkit-scrollbar {

@@ -153,17 +153,17 @@
 		if (producto.stock <= 0) {
 			return {
 				text: 'Agotado',
-				classes: 'border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-400'
+				classes: 'border-danger-color/20 bg-danger-color/10 text-danger-color'
 			};
 		} else if (producto.stock <= producto.stock_minimo) {
 			return {
 				text: 'Bajo stock',
-				classes: 'border-orange-500/20 bg-orange-500/10 text-orange-600 dark:text-orange-400'
+				classes: 'border-advertencia/20 bg-advertencia/10 text-advertencia'
 			};
 		} else {
 			return {
 				text: 'Disponible',
-				classes: 'border-green-500/20 bg-green-500/10 text-green-600 dark:text-green-400'
+				classes: 'border-exito/20 bg-exito/10 text-exito'
 			};
 		}
 	}
@@ -520,7 +520,7 @@
 		{#if auth.user?.rol?.toLowerCase() === 'admin'}
 			<button
 				onclick={openCreateModal}
-				class="flex w-full items-center justify-center gap-2 rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 sm:w-auto"
+				class="flex w-full items-center justify-center gap-2 rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-on-primario transition-transform hover:scale-[1.02] active:scale-95 sm:w-auto"
 			>
 				<Plus size={18} />
 				Nuevo Producto
@@ -637,7 +637,7 @@
 <!-- Crear/Editar -->
 {#if showModal}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/40 p-4 backdrop-blur-[4px] animate-modal-enter"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[4px] animate-modal-enter"
 		onclick={closeModal}
 		role="presentation"
 	>
@@ -832,7 +832,7 @@
 					>
 					<button
 						type="submit"
-						class="rounded-xl bg-primario px-6 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
+						class="rounded-xl bg-primario px-6 py-2.5 text-sm font-semibold text-on-primario transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
 						disabled={submitLoading}
 					>
 						{#if submitLoading}
@@ -850,7 +850,7 @@
 <!-- borrar confirmacion modeal -->
 {#if showDeleteModal && productoToDelete}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/40 p-5 backdrop-blur-[4px]"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-5 backdrop-blur-[4px]"
 		onclick={closeDeleteModal}
 		role="presentation"
 	>
@@ -901,7 +901,7 @@
 <!-- abrir la interfaz de categorias -->
 {#if showCategoriesModal}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/40 p-4 backdrop-blur-[4px] animate-modal-enter"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[4px] animate-modal-enter"
 		onclick={closeCategoriesModal}
 		role="presentation"
 	>
@@ -959,7 +959,7 @@
 											disabled={manageCatLoading}
 										/>
 										<button
-											class="shrink-0 rounded-lg bg-primario px-3 py-1.5 text-xs font-semibold text-white hover:bg-primario-hover disabled:opacity-50"
+											class="shrink-0 rounded-lg bg-primario px-3 py-1.5 text-xs font-semibold text-on-primario hover:bg-primario-hover disabled:opacity-50"
 											onclick={() => saveEditCat(cat.id_categoria)}
 											disabled={manageCatLoading}>Guardar</button
 										>
@@ -1002,7 +1002,7 @@
 <!-- Scanner Modal para la cam -->
 {#if modoEscaneo}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/40 p-5 backdrop-blur-[4px]"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-5 backdrop-blur-[4px]"
 		onclick={() => (modoEscaneo = false)}
 		role="presentation"
 	>

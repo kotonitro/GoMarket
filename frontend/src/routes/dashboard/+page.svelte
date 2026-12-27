@@ -252,7 +252,7 @@
 	>
 		<div class="flex items-center justify-between mb-4">
 			<div
-				class="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-500/10 text-orange-500"
+				class="flex h-10 w-10 items-center justify-center rounded-lg bg-advertencia/10 text-advertencia"
 			>
 				<AlertCircle size={20} />
 			</div>

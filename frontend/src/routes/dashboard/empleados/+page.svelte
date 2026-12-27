@@ -430,7 +430,7 @@
 
 		<button
 			onclick={abrirModalNuevo}
-			class="flex w-full items-center justify-center gap-2 rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 sm:w-auto"
+			class="flex w-full items-center justify-center gap-2 rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-on-primario transition-transform hover:scale-[1.02] active:scale-95 sm:w-auto"
 		>
 			<Plus size={18} />
 			Nuevo Empleado
@@ -485,7 +485,7 @@
 
 											{#if emp.rut === ultimoModificadoRut && (emp.id_empleado || emp.ID) !== auth.user?.id_empleado}
 												<span
-													class="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-600"
+													class="rounded-md bg-advertencia/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-advertencia"
 												>
 													Reciente
 												</span>
@@ -518,13 +518,13 @@
 							<td class="px-6 py-4">
 								{#if emp.activo || emp.Activo}
 									<span
-										class="inline-flex items-center gap-1.5 rounded-full bg-green-500/10 px-2.5 py-1 text-xs font-medium text-green-500"
+										class="inline-flex items-center gap-1.5 rounded-full bg-exito/10 px-2.5 py-1 text-xs font-medium text-exito"
 									>
 										<CheckCircle2 size={14} /> Activo
 									</span>
 								{:else}
 									<span
-										class="inline-flex items-center gap-1.5 rounded-full bg-red-500/10 px-2.5 py-1 text-xs font-medium text-red-500"
+										class="inline-flex items-center gap-1.5 rounded-full bg-danger-color/10 px-2.5 py-1 text-xs font-medium text-danger-color"
 									>
 										<XCircle size={14} /> Inactivo
 									</span>
@@ -559,7 +559,7 @@
 
 {#if isModalOpen}
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/40 p-4 backdrop-blur-sm animate-modal-enter"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-modal-enter"
 	>
 		<div class="w-full max-w-lg rounded-2xl border border-border-color bg-bg-card shadow-2xl">
 			<div class="flex items-center justify-between border-b border-border-color px-6 py-4">
@@ -745,7 +745,7 @@
 					<button
 						type="submit"
 						disabled={submitLoading}
-						class="rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+						class="rounded-xl bg-primario px-5 py-2.5 text-sm font-semibold text-on-primario transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
 					>
 						{#if submitLoading}
 							Procesando...
@@ -797,7 +797,7 @@
 				>
 				<button
 					type="button"
-					class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-500/15 bg-danger-bg px-5 py-2.5 text-sm font-semibold text-danger-color transition-all duration-200 hover:bg-danger-color hover:text-white"
+					class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-500/15 bg-danger-bg px-5 py-2.5 text-sm font-semibold text-danger-color transition-all duration-200 hover:bg-danger-solid hover:text-white"
 					onclick={confirmarEliminacion}>Eliminar Permanentemente</button
 				>
 			</footer>
