@@ -5,6 +5,8 @@
 	import { checkSession, logout, apiClientes } from '$lib/api';
 	import { auth } from '$lib/authStore.svelte';
 	import { toast } from '$lib/toastStore.svelte';
+	import { MODULOS_NAVEGACION } from '$lib/atajos';
+	import AtajosTecladoModal from '$lib/components/AtajosTecladoModal.svelte';
 	import '../layout.css';
 	import logo from '$lib/assets/logo.svg';
 	import {
@@ -21,7 +23,8 @@
 		Bell,
 		Shield,
 		Menu,
-		X
+		X,
+		Keyboard
 	} from '@lucide/svelte';
 
 	let { children } = $props();
@@ -61,6 +64,9 @@
 
 	let currentDate = $state('');
 	let isSidebarOpen = $state(false);
+	let atajosAbiertos = $state(false);
+	let gPendiente = false;
+	let gTimer: number | undefined;
 
 	function toggleSidebar() {
 		isSidebarOpen = !isSidebarOpen;
@@ -68,6 +74,114 @@
 
 	function closeSidebar() {
 		isSidebarOpen = false;
+	}
+
+	function abrirAtajos() {
+		isNotificationsOpen = false;
+		closeSidebar();
+		cancelarNavegacionPendiente();
+		atajosAbiertos = true;
+	}
+
+	function cerrarAtajos() {
+		atajosAbiertos = false;
+	}
+
+	function cancelarNavegacionPendiente() {
+		gPendiente = false;
+		if (gTimer !== undefined) {
+			window.clearTimeout(gTimer);
+			gTimer = undefined;
+		}
+	}
+
+	function iniciarNavegacionPendiente() {
+		cancelarNavegacionPendiente();
+		gPendiente = true;
+		gTimer = window.setTimeout(() => {
+			gPendiente = false;
+			gTimer = undefined;
+		}, 1500);
+	}
+
+	function esCampoEditable(target: EventTarget | null): boolean {
+		if (!(target instanceof HTMLElement)) return false;
+		return (
+			target.tagName === 'INPUT' ||
+			target.tagName === 'SELECT' ||
+			target.tagName === 'TEXTAREA' ||
+			target.isContentEditable ||
+			target.closest('[contenteditable="true"]') !== null
+		);
+	}
+
+	function hayDialogoAbierto(): boolean {
+		return document.querySelector('[role="dialog"]') !== null;
+	}
+
+	function navegarModulo(tecla: string) {
+		const modulo = MODULOS_NAVEGACION.find(
+			(m) => m.tecla === tecla && (!m.soloAdmin || empleadoActual?.es_admin)
+		);
+		if (!modulo) return;
+		if (!isModuleEnabled(modulo.href)) {
+			toast.show('Solo el módulo de Ventas está disponible en modo offline.', 'error');
+			return;
+		}
+		closeSidebar();
+		isNotificationsOpen = false;
+		goto(modulo.href);
+	}
+
+	function handleAtajosGlobales(e: KeyboardEvent) {
+		if (verificando || atajosAbiertos) return;
+
+		const dialogoAbierto = hayDialogoAbierto();
+		if (!dialogoAbierto && e.key === 'Escape' && (isNotificationsOpen || isSidebarOpen)) {
+			e.preventDefault();
+			isNotificationsOpen = false;
+			closeSidebar();
+			cancelarNavegacionPendiente();
+			return;
+		}
+
+		if (esCampoEditable(e.target) || dialogoAbierto) {
+			cancelarNavegacionPendiente();
+			return;
+		}
+
+		if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+
+		if (e.key === '?') {
+			e.preventDefault();
+			e.stopPropagation();
+			abrirAtajos();
+			return;
+		}
+
+		if (gPendiente) {
+			if (/^[1-8]$/.test(e.key)) {
+				e.preventDefault();
+				e.stopPropagation();
+				const tecla = e.key;
+				cancelarNavegacionPendiente();
+				navegarModulo(tecla);
+				return;
+			}
+			if (e.key.toLowerCase() === 'g') {
+				e.preventDefault();
+				e.stopPropagation();
+				iniciarNavegacionPendiente();
+				return;
+			}
+			cancelarNavegacionPendiente();
+		}
+
+		if (e.key.toLowerCase() === 'g') {
+			e.preventDefault();
+			e.stopPropagation();
+			iniciarNavegacionPendiente();
+		}
 	}
 
 	let pageTitle = $derived.by(() => {
@@ -89,6 +203,7 @@
 				isOnline = navigator.onLine;
 				window.addEventListener('online', handleNetworkOnline);
 				window.addEventListener('offline', handleNetworkOffline);
+				window.addEventListener('keydown', handleAtajosGlobales, true);
 
 				const savedTheme = localStorage.getItem('theme');
 				if (
@@ -130,6 +245,8 @@
 		if (typeof window !== 'undefined') {
 			window.removeEventListener('online', handleNetworkOnline);
 			window.removeEventListener('offline', handleNetworkOffline);
+			window.removeEventListener('keydown', handleAtajosGlobales, true);
+			cancelarNavegacionPendiente();
 		}
 	});
 
@@ -466,50 +583,70 @@
 						<p class="text-xs text-text-secondary md:text-sm">{currentDate}</p>
 					</div>
 				</div>
-				<div class="relative">
+				<div class="flex items-center gap-2 md:gap-3">
 					<button
-						class="relative rounded-full p-2 text-text-muted hover:bg-border-color hover:text-text-primary"
-						onclick={toggleNotifications}
-						aria-label="Notificaciones"
+						type="button"
+						class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border-color bg-bg-secondary px-2.5 py-2 text-xs font-semibold text-text-secondary transition-colors hover:bg-text-primary/5 hover:text-text-primary"
+						onclick={abrirAtajos}
+						title="Ver atajos de teclado (?)"
+						aria-label="Ver atajos de teclado"
+						aria-keyshortcuts="?"
 					>
-						<Bell size={20} />
-						{#if notificaciones.length > 0}
-							<span
-								class="absolute right-2 top-2 h-2 w-2 rounded-full bg-danger-color border-2 border-bg-card"
-							></span>
-						{/if}
-					</button>
-					{#if isNotificationsOpen}
-						<div
-							class="fixed inset-0 z-40"
-							onclick={() => (isNotificationsOpen = false)}
-							role="presentation"
-						></div>
-
-						<div
-							class="absolute right-0 mt-2 w-80 rounded-xl border border-border-color bg-bg-card shadow-xl z-50 animate-modal-enter"
+						<Keyboard size={16} />
+						<span class="hidden sm:inline">Atajos</span>
+						<kbd
+							class="inline-flex h-5 min-w-5 items-center justify-center rounded border border-border-color bg-bg-card px-1 font-sans text-[11px] font-bold leading-none text-text-primary shadow-[inset_0_-1px_0_rgba(0,0,0,0.08)]"
+							>?</kbd
 						>
-							<div class="border-b border-border-color p-4">
-								<h3 class="font-bold text-text-primary">Notificaciones</h3>
+					</button>
+					<div class="relative">
+						<button
+							type="button"
+							class="relative rounded-full p-2 text-text-muted hover:bg-border-color hover:text-text-primary"
+							onclick={toggleNotifications}
+							aria-label="Notificaciones"
+						>
+							<Bell size={20} />
+							{#if notificaciones.length > 0}
+								<span
+									class="absolute right-2 top-2 h-2 w-2 rounded-full bg-danger-color border-2 border-bg-card"
+								></span>
+							{/if}
+						</button>
+						{#if isNotificationsOpen}
+							<div
+								class="fixed inset-0 z-40"
+								onclick={() => (isNotificationsOpen = false)}
+								role="presentation"
+							></div>
+
+							<div
+								class="absolute right-0 mt-2 w-80 rounded-xl border border-border-color bg-bg-card shadow-xl z-50 animate-modal-enter"
+							>
+								<div class="border-b border-border-color p-4">
+									<h3 class="font-bold text-text-primary">Notificaciones</h3>
+								</div>
+								<div class="max-h-80 overflow-y-auto p-2">
+									{#if loadingNotificaciones}
+										<div class="p-4 text-center text-sm text-text-muted">Cargando...</div>
+									{:else if notificaciones.length === 0}
+										<div class="p-4 text-center text-sm text-text-muted">
+											No hay notificaciones.
+										</div>
+									{:else}
+										<div class="mb-2 rounded-lg border border-red-500/15 bg-danger-bg p-3 text-sm">
+											<p class="font-semibold text-danger-color">
+												{notificaciones.length} persona{notificaciones.length === 1 ? '' : 's'}
+											</p>
+											<p class="text-xs text-danger-color mt-0.5">
+												han llegado al límite de fiado, dar aviso.
+											</p>
+										</div>
+									{/if}
+								</div>
 							</div>
-							<div class="max-h-80 overflow-y-auto p-2">
-								{#if loadingNotificaciones}
-									<div class="p-4 text-center text-sm text-text-muted">Cargando...</div>
-								{:else if notificaciones.length === 0}
-									<div class="p-4 text-center text-sm text-text-muted">No hay notificaciones.</div>
-								{:else}
-									<div class="mb-2 rounded-lg border border-red-500/15 bg-danger-bg p-3 text-sm">
-										<p class="font-semibold text-danger-color">
-											{notificaciones.length} persona{notificaciones.length === 1 ? '' : 's'}
-										</p>
-										<p class="text-xs text-danger-color mt-0.5">
-											han llegado al límite de fiado, dar aviso.
-										</p>
-									</div>
-								{/if}
-							</div>
-						</div>
-					{/if}
+						{/if}
+					</div>
 				</div>
 			</header>
 
@@ -590,4 +727,8 @@
 			</div>
 		{/each}
 	</div>
+
+	{#if atajosAbiertos}
+		<AtajosTecladoModal onClose={cerrarAtajos} esAdmin={Boolean(empleadoActual?.es_admin)} />
+	{/if}
 {/if}

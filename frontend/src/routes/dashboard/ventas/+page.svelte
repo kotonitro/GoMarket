@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount, onDestroy, tick } from 'svelte';
 	import {
 		apiFetch,
 		apiClientes,
@@ -239,7 +239,12 @@
 		cantidad: number;
 	}
 	let cart = $state<CartItem[]>([]);
+	let lastAddedProductId = $state<string | null>(null);
 	let pendingSales = $state<PendingSale[]>([]);
+
+	// referencias para atajos de teclado
+	let manualBarcodeInput: HTMLInputElement | undefined = $state();
+	let historySearchInput: HTMLInputElement | undefined = $state();
 
 	// visualizacion del ultimo scanner
 	let lastScannedProduct = $state<Producto | null>(null);
@@ -530,37 +535,225 @@
 		});
 	});
 
-	// Scaneo
-	function handleGlobalKeydown(e: KeyboardEvent) {
-		if (activeTab !== 'pos') return;
-
-		const target = e.target as HTMLElement;
-		if (
+	function esCampoEditable(target: EventTarget | null): boolean {
+		if (!(target instanceof HTMLElement)) return false;
+		return (
 			target.tagName === 'INPUT' ||
 			target.tagName === 'SELECT' ||
 			target.tagName === 'TEXTAREA' ||
-			target.isContentEditable
-		) {
+			target.isContentEditable ||
+			target.closest('[contenteditable="true"]') !== null
+		);
+	}
+
+	function hayModalPosAbierto(): boolean {
+		return (
+			showCreateClienteModal ||
+			(showSuccessReceiptModal && Boolean(recentlyCompletedSale)) ||
+			modoEscaneo ||
+			showManualCodeModal ||
+			(showTurnoCierreModal && Boolean(turnoActivo)) ||
+			showTurnoAperturaModal ||
+			(showDetailModal && Boolean(selectedSale))
+		);
+	}
+
+	function cerrarModalPos(): boolean {
+		if (showCreateClienteModal) {
+			showCreateClienteModal = false;
+			return true;
+		}
+		if (showSuccessReceiptModal && recentlyCompletedSale) {
+			showSuccessReceiptModal = false;
+			recentlyCompletedSale = null;
+			return true;
+		}
+		if (modoEscaneo) {
+			modoEscaneo = false;
+			return true;
+		}
+		if (showManualCodeModal) {
+			showManualCodeModal = false;
+			return true;
+		}
+		if (showTurnoCierreModal && turnoActivo) {
+			showTurnoCierreModal = false;
+			return true;
+		}
+		if (showTurnoAperturaModal) {
+			showTurnoAperturaModal = false;
+			return true;
+		}
+		if (showDetailModal && selectedSale) {
+			showDetailModal = false;
+			return true;
+		}
+		return false;
+	}
+
+	async function abrirModalCodigoManual() {
+		manualBarcodeValue = '';
+		showManualCodeModal = true;
+		await tick();
+		manualBarcodeInput?.focus();
+	}
+
+	async function seleccionarMetodoPago(
+		metodo: 'efectivo' | 'tarjeta' | 'fiado',
+		enfocarCampo = false
+	) {
+		if (cart.length === 0) {
+			toast.show('Agrega al menos un producto al carrito para elegir el método de pago.', 'error');
+			return;
+		}
+		if (metodo === 'efectivo') {
+			selectedMetodoId = '11111111-1111-1111-1111-111111111111';
+			cashReceived = '';
+			if (enfocarCampo) {
+				await tick();
+				document.getElementById('cashReceived')?.focus();
+			}
+		} else if (metodo === 'tarjeta') {
+			selectedMetodoId = '22222222-2222-2222-2222-222222222222';
+			cashReceived = '';
+			selectedClienteId = '';
+		} else {
+			selectedMetodoId = 'fiado';
+			cashReceived = '';
+			if (enfocarCampo) {
+				await tick();
+				document.getElementById('clientSelect')?.focus();
+			}
+		}
+	}
+
+	function obtenerUltimoProductoAgregado(): CartItem | null {
+		if (cart.length === 0) return null;
+		if (lastAddedProductId) {
+			const encontrado = cart.find((item) => item.producto.id_producto === lastAddedProductId);
+			if (encontrado) return encontrado;
+		}
+		return cart[cart.length - 1];
+	}
+
+	function ajustarCantidadUltimoProducto(delta: number) {
+		const item = obtenerUltimoProductoAgregado();
+		if (!item) return;
+		const id = item.producto.id_producto;
+		updateQuantity(id, delta);
+		if (delta < 0 && !cart.some((i) => i.producto.id_producto === id)) {
+			lastAddedProductId = cart[cart.length - 1]?.producto.id_producto ?? null;
+		}
+	}
+
+	function quitarUltimoProductoAgregado() {
+		const item = obtenerUltimoProductoAgregado();
+		if (!item) return;
+		const id = item.producto.id_producto;
+		removeFromCart(id);
+		lastAddedProductId = cart[cart.length - 1]?.producto.id_producto ?? null;
+	}
+
+	function confirmarVenta() {
+		if (submitting) return;
+		void handleCheckout();
+	}
+
+	// Atajos de teclado, scaneo y cierre de modales del POS
+	function handleGlobalKeydown(e: KeyboardEvent) {
+		if (document.querySelector('[data-atajos-teclado]')) return;
+
+		if (e.key === 'Escape') {
+			if (cerrarModalPos()) e.preventDefault();
 			return;
 		}
 
-		const currentTime = Date.now();
+		if (activeTab === 'pos' && (e.ctrlKey || e.metaKey) && !e.altKey && e.key === 'Enter') {
+			if (hayModalPosAbierto()) return;
+			e.preventDefault();
+			confirmarVenta();
+			return;
+		}
 
+		if (esCampoEditable(e.target) || hayModalPosAbierto()) return;
+		if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+
+		if (activeTab === 'history') {
+			if (e.key === '/') {
+				e.preventDefault();
+				historySearchInput?.focus();
+				historySearchInput?.select();
+			}
+			return;
+		}
+
+		if (activeTab !== 'pos') return;
+
+		const currentTime = Date.now();
 		if (currentTime - lastKeyTime > 100) {
 			barcodeBuffer = '';
 		}
 		lastKeyTime = currentTime;
+		if (e.key !== 'Enter' && !/^\d$/.test(e.key)) {
+			barcodeBuffer = '';
+		}
+
+		const tecla = e.key.toLowerCase();
+		if (tecla === 'm') {
+			e.preventDefault();
+			abrirModalCodigoManual();
+			return;
+		}
+		if (tecla === 'e') {
+			e.preventDefault();
+			seleccionarMetodoPago('efectivo', true);
+			return;
+		}
+		if (tecla === 't') {
+			e.preventDefault();
+			seleccionarMetodoPago('tarjeta');
+			return;
+		}
+		if (tecla === 'f') {
+			e.preventDefault();
+			seleccionarMetodoPago('fiado', true);
+			return;
+		}
+		if (tecla === 'c') {
+			e.preventDefault();
+			confirmarVenta();
+			return;
+		}
+		if (e.key === '+' || e.key === '=') {
+			e.preventDefault();
+			ajustarCantidadUltimoProducto(1);
+			return;
+		}
+		if (e.key === '-' || e.key === '_') {
+			e.preventDefault();
+			ajustarCantidadUltimoProducto(-1);
+			return;
+		}
+		if (e.key === 'Delete') {
+			e.preventDefault();
+			quitarUltimoProductoAgregado();
+			return;
+		}
 
 		if (e.key === 'Enter') {
 			const code = barcodeBuffer.trim();
+			barcodeBuffer = '';
 			if (code) {
+				e.preventDefault();
 				processBarcodeScan(code);
 			}
-			barcodeBuffer = '';
-			e.preventDefault();
-		} else if (e.key.length === 1) {
-			barcodeBuffer += e.key;
+			return;
 		}
+		if (/^\d$/.test(e.key)) {
+			barcodeBuffer += e.key;
+			return;
+		}
+		barcodeBuffer = '';
 	}
 
 	let showCreateClienteModal = $state(false);
@@ -921,6 +1114,7 @@
 		} else {
 			cart.push({ producto, cantidad: 1 });
 		}
+		lastAddedProductId = producto.id_producto;
 		cashReceived = '';
 	}
 
@@ -931,6 +1125,9 @@
 			const newQty = item.cantidad + delta;
 			if (newQty <= 0) {
 				cart.splice(index, 1);
+				if (lastAddedProductId === productId) {
+					lastAddedProductId = cart[cart.length - 1]?.producto.id_producto ?? null;
+				}
 			} else if (newQty > item.producto.stock) {
 				toast.show(
 					`Solo hay ${item.producto.stock} unidades disponibles de ${item.producto.nombre}`,
@@ -945,11 +1142,15 @@
 
 	function removeFromCart(productId: string) {
 		cart = cart.filter((item) => item.producto.id_producto !== productId);
+		if (lastAddedProductId === productId) {
+			lastAddedProductId = cart[cart.length - 1]?.producto.id_producto ?? null;
+		}
 		cashReceived = '';
 	}
 
 	function clearCart() {
 		cart = [];
+		lastAddedProductId = null;
 		discountPercent = 0;
 		cashReceived = '';
 		selectedClienteId = '';
@@ -957,8 +1158,9 @@
 		lastScannedProduct = null;
 	}
 
-	async function handleCheckout(e: Event) {
-		e.preventDefault();
+	async function handleCheckout(e?: Event) {
+		e?.preventDefault();
+		if (submitting) return;
 		if (cart.length === 0) {
 			toast.show('El carrito está vacío.', 'error');
 			return;
@@ -980,6 +1182,10 @@
 		if (selectedMetodoId === 'fiado') {
 			if (!selectedClienteId) {
 				toast.show('Por favor, selecciona un cliente para registrar el Fiado.', 'error');
+				return;
+			}
+			if (hasExpiredFiados) {
+				toast.show('El cliente tiene fiados vencidos. Regulariza la deuda antes de fiar.', 'error');
 				return;
 			}
 			if (isFiadoLimitExceeded) {
@@ -1273,11 +1479,17 @@
 				<div class="mt-4 flex flex-wrap gap-3">
 					<button
 						type="button"
-						onclick={() => (showManualCodeModal = true)}
+						onclick={() => abrirModalCodigoManual()}
 						class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-border-color bg-bg-card px-4 py-2.5 text-xs font-semibold text-text-secondary hover:bg-text-primary/5"
+						title="Ingresar código manualmente (M)"
+						aria-keyshortcuts="M"
 					>
 						<Keyboard size={14} />
 						<span>Ingresar Código a Mano</span>
+						<kbd
+							class="inline-flex h-5 min-w-5 items-center justify-center rounded border border-border-color bg-bg-secondary px-1 font-sans text-[10px] font-bold leading-none text-text-secondary"
+							>M</kbd
+						>
 					</button>
 					<button
 						type="button"
@@ -1405,14 +1617,13 @@
 								<button
 									type="button"
 									disabled={cart.length === 0}
-									onclick={() => {
-										selectedMetodoId = '11111111-1111-1111-1111-111111111111';
-										cashReceived = '';
-									}}
+									onclick={() => seleccionarMetodoPago('efectivo')}
 									class="flex flex-col items-center justify-center p-2 rounded-lg border text-xs font-semibold gap-1 {selectedMetodoId ===
 									'11111111-1111-1111-1111-111111111111'
 										? 'border-primario bg-primario/10 text-primario'
 										: 'border-border-color text-text-secondary hover:bg-text-primary/5'} disabled:opacity-50 disabled:cursor-not-allowed"
+									title="Efectivo (E)"
+									aria-keyshortcuts="E"
 								>
 									<Coins size={16} />
 									<span>Efectivo</span>
@@ -1420,15 +1631,13 @@
 								<button
 									type="button"
 									disabled={cart.length === 0}
-									onclick={() => {
-										selectedMetodoId = '22222222-2222-2222-2222-222222222222';
-										cashReceived = '';
-										selectedClienteId = '';
-									}}
+									onclick={() => seleccionarMetodoPago('tarjeta')}
 									class="flex flex-col items-center justify-center p-2 rounded-lg border text-xs font-semibold gap-1 {selectedMetodoId ===
 									'22222222-2222-2222-2222-222222222222'
 										? 'border-primario bg-primario/10 text-primario'
 										: 'border-border-color text-text-secondary hover:bg-text-primary/5'} disabled:opacity-50 disabled:cursor-not-allowed"
+									title="Tarjeta (T)"
+									aria-keyshortcuts="T"
 								>
 									<CreditCard size={16} />
 									<span>Tarjeta</span>
@@ -1436,14 +1645,13 @@
 								<button
 									type="button"
 									disabled={cart.length === 0}
-									onclick={() => {
-										selectedMetodoId = 'fiado';
-										cashReceived = '';
-									}}
+									onclick={() => seleccionarMetodoPago('fiado')}
 									class="flex flex-col items-center justify-center p-2 rounded-lg border text-xs font-semibold gap-1 {selectedMetodoId ===
 									'fiado'
 										? 'border-primario bg-primario/10 text-primario'
 										: 'border-border-color text-text-secondary hover:bg-text-primary/5'} disabled:opacity-50 disabled:cursor-not-allowed"
+									title="Fiado (F)"
+									aria-keyshortcuts="F"
 								>
 									<User size={16} />
 									<span>Fiado</span>
@@ -1585,6 +1793,8 @@
 								!selectedCajaId ||
 								hasExpiredFiados}
 							class="w-full inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-primario py-3 font-bold text-on-primario shadow-md transition-all hover:bg-primario-hover disabled:cursor-not-allowed disabled:opacity-50"
+							title="Confirmar venta (C o Ctrl+Enter)"
+							aria-keyshortcuts="C Control+Enter Meta+Enter"
 						>
 							{#if submitting}
 								Procesando Venta...
@@ -1627,6 +1837,7 @@
 					size={20}
 				/>
 				<input
+					bind:this={historySearchInput}
 					type="text"
 					bind:value={searchHistoryQuery}
 					oninput={() => {
@@ -1634,6 +1845,8 @@
 					}}
 					placeholder="Buscar por folio, vendedor o pago..."
 					class="w-full rounded-xl border border-border-color bg-bg-card py-2.5 pl-10 pr-4 text-sm text-text-primary focus:border-primario focus:outline-none focus:ring-1 focus:ring-primario"
+					title="Presiona / para enfocar la búsqueda"
+					aria-keyshortcuts="/"
 				/>
 			</div>
 		</div>
@@ -2165,6 +2378,7 @@
 						>Código de barras</label
 					>
 					<input
+						bind:this={manualBarcodeInput}
 						id="manualBarcode"
 						type="text"
 						bind:value={manualBarcodeValue}
